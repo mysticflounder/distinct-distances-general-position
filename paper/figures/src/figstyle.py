@@ -14,12 +14,9 @@ import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIGDIR = os.path.dirname(HERE)
-DATADIR = os.path.join(FIGDIR, "data")
 
-# The paper's constants (Section 3).
-SBAR = 41821 / 50000          # s-bar
-SBAR2 = SBAR * SBAR
-OMEGA = 1.0 - SBAR2           # omega = 1 - s-bar^2
+INNER = 2 / 3                 # inner radius of the annulus, in units of rho
+GRID = [60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 89, 90]   # ring edges, rho = 90
 
 # Okabe-Ito palette (colour-blind safe).  ORANGE is the main highlight,
 # BLUE the secondary highlight, GREEN a third series where one is needed.
@@ -101,7 +98,7 @@ def save(fig, name, tight=True):
     return path
 
 
-def draw_annulus(ax, inner=SBAR, outer=1.0, center=(0.0, 0.0), zorder=0,
+def draw_annulus(ax, inner=INNER, outer=1.0, center=(0.0, 0.0), zorder=0,
                  fill=RING_FILL, edge=RING_EDGE, lw=LW_THIN):
     """Shade the annulus inner <= |x - center| <= outer."""
     t = np.linspace(0.0, 2.0 * np.pi, 721)

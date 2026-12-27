@@ -1,7 +1,9 @@
-import Esgk.S4ConstantGain
+import Esgk.ShellConstantGain
 
-/-! Run `lake env lean CheckAxioms.lean` after `lake build`. Expected output:
-`[propext, Classical.choice, Quot.sound]`. -/
+/-! Run `lake env lean CheckAxioms.lean` after `lake build`. Expected output for
+each theorem: `[propext, Classical.choice, Quot.sound]`. -/
 
-#check @Esgk.numDistances_gt_one_third_add_kappa_image_gap
-#print axioms Esgk.numDistances_gt_one_third_add_kappa_image_gap
+#check @Esgk.distinctDistances_refined_shell_integer
+#print axioms Esgk.distinctDistances_refined_shell_integer
+#check @Esgk.distinctDistances_refined_shell_bounds
+#print axioms Esgk.distinctDistances_refined_shell_bounds

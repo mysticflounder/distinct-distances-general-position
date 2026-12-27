@@ -1,35 +1,45 @@
-# Distinct distances in general position: more than (1/3 + 1/40)n
+# Distinct distances in general position: 41n ≤ 108D + 32
 
-**Theorem.** Let P be a set of n ≥ 10⁴ points in the plane, with no three
-points collinear and no four points concyclic. Then P determines more than
-(1/3 + 1/40)n distinct distances.
+**Theorem.** Let P be a set of n ≥ 2 points in the plane, with no three
+points collinear and no four points concyclic, and let D be the number of
+distinct distances between its points. Then
+
+    41n ≤ 108D + 32,   and so   D > (41/108)n − 3/10.
+
+In particular D > 3n/8 for every n ≥ 65.
 
 Every circle centred at a point of such a set holds at most three other
-points, so the set determines at least (n − 1)/3 distinct distances. The
-theorem improves this coefficient 1/3 by 1/40.
+points, so D ≥ (n − 1)/3. The theorem improves the coefficient 1/3 to
+41/108 ≈ 0.3796.
 
-The proof normalizes the set into a thin annulus, derives linear inequalities
-for the distribution of the pairwise distances, and closes with an exact
-rational Farkas certificate over 60 cases. An independent exact verifier
-checks the certificate. The Lean 4 kernel checks the complete proof, with the
-certificate.
+The proof shows that a set with few distances lies in an annulus around its
+centre of mass. It then gives a price to every circle around every point. The
+prices have a nonnegative total, and each single price obeys a local upper
+bound. The local bound is a finite check of integer inequalities in 1980
+cases. Everything else is proved on paper. The Lean 4 kernel checks the
+complete proof, with the finite check.
 
-**Status:** version 1.0.2 (October 2026), not peer reviewed. Archived at
+**Status:** version 2.0.0 (December 2026), not peer reviewed. Archived at
 Zenodo: [doi:10.5281/zenodo.23680960](https://doi.org/10.5281/zenodo.23680960)
 (all versions). The paper is written for readers with an undergraduate
-background and has 11 figures. Its references were checked against the
-original sources on 26 October 2026.
+background.
+
+**Earlier versions.** Versions 1.0.0 to 1.0.2 proved D > (1/3 + 1/40)n for
+n ≥ 10⁴ by a different method. Their paper, certificate, verifier and Lean
+proof are at the tag `v1.0.2` and at
+[doi:10.5281/zenodo.23706854](https://doi.org/10.5281/zenodo.23706854).
 
 ## Contents
 
 | Path | Contents |
 |---|---|
-| `paper/distinct-distances-general-position.pdf` | the paper (21 pages) |
+| `paper/distinct-distances-general-position.pdf` | the paper |
 | `paper/distinct-distances-general-position.tex` | its LaTeX source |
-| `paper/figures/` | the 11 figures (PDF), the programs that draw them (`src/`), their data (`data/`) and `build.sh` |
-| `certificate/constant-gain-1-40-K160-c60.json.gz` | the certificate: 60 cases, rational multipliers |
-| `verifier/verify_constant_gain_1_40.py` | exact verifier (Python standard library only) |
-| `verifier/verify_constant_gain_5_239.py` | chord evaluator that the verifier imports |
+| `paper/figures/` | the figures (PDF), the programs that draw them (`src/`) and `build.sh` |
+| `certificate/shell-bound-refined.json` | the price table and the constants, as integers |
+| `verifier/check_paper_conditions.py` | checks the conditions (C1)–(C5) as printed in the paper |
+| `verifier/shell_witness.py` | helper that computes the numbers in (C1)–(C5) |
+| `verifier/audit_shell_bound.py` | second program, with its own bounds; its only input is `shell-bound-refined.json` |
 | `lean/` | Lean 4 proof of the theorem |
 
 ## Build the paper
@@ -41,27 +51,23 @@ latexmk -pdf distinct-distances-general-position.tex
 
 To redraw the figures, run `paper/figures/build.sh`. It needs
 [uv](https://docs.astral.sh/uv/) (Python with matplotlib and numpy runs in a
-throwaway environment) and a TeX installation with `latexmk`. The option
-`--refresh-data` first rebuilds `data/certificate_cases.json` from a verifier
-run. `data/profile_1_39.json` is a solution of the linear system at
-δ = 1/39 and ȳ = 0.154 that a floating-point solver found (the last figure
-of the paper). The solver is not part of this repository.
+throwaway environment) and a TeX installation.
 
-## Check the certificate
+## Check the price table
+
+The programs use only the Python standard library and exact arithmetic.
 
 ```sh
-python3 -I verifier/verify_constant_gain_1_40.py certificate/constant-gain-1-40-K160-c60.json.gz
+python3 -B verifier/check_paper_conditions.py certificate/shell-bound-refined.json
+python3 -I -B verifier/audit_shell_bound.py certificate/shell-bound-refined.json
 ```
 
-The verifier rebuilds every row from its tag, checks every side condition,
-and evaluates each case in exact rational arithmetic. It prints `VERIFIED` on
-success. With Python 3.13 it uses about 92 s of CPU time on one core and
-140 MB of memory. The SHA-256 of the uncompressed certificate JSON is
-`0ce1bc6d77306573a2eccad01b75168a5faa6d6a058b91c8dcbbd0d1ce6e979a`.
+Each one uses about 20 s of CPU time and stops with an error if a condition
+fails. The SHA-256 of `shell-bound-refined.json` is
+`37329ae42ae3a5d963dc994c9e54ff49c3c2dce823d85d17befdd120c51c6959`.
 
-A floating-point linear-programming solver found the multipliers, which were
-then rounded to rationals. The solver program is not part of this repository
-and has no part in the proof.
+The table was found by linear programming and rounded to integers. The search
+program is not part of this repository and has no part in the proof.
 
 ## Check the Lean proof
 
@@ -79,17 +85,14 @@ lake env lean CheckAxioms.lean
 The final statement is
 
 ```lean
-theorem Esgk.numDistances_gt_one_third_add_kappa_image_gap {n : ℕ} {p : Config n}
-    (hp : Function.Injective p) (hgp : InGeneralPosition (Config.toFinset p))
-    (hn : 10000 ≤ n) :
-    (1 / 3 + 1 / 40) * (n : ℝ) < (NumDistances p : ℝ)
+theorem Esgk.distinctDistances_refined_shell_integer (S : Finset Point)
+    (hgp : InGeneralPosition S) (hn : 2 ≤ S.card) :
+    41 * S.card ≤ 108 * distinctDistances S + 32
 ```
 
-With the Mathlib cache, `lake build` uses about 2000 s of CPU time and up to
-16 GB of memory. `CheckAxioms.lean` prints its axioms: `propext`, `Classical.choice` and
-`Quot.sound`. The proof uses no `sorry` and no `native_decide`. The 60
-certificate cases are checked by `decide +kernel`, with the multipliers
-scaled to integers at 2²⁰⁰.
+`CheckAxioms.lean` prints its axioms: `propext`, `Classical.choice` and
+`Quot.sound`. The proof uses no `sorry` and no `native_decide`. The 1980
+cases are checked by `decide +kernel`.
 
 The Lean files are copied without change from the research repository in
 which the proof was developed. Their comments cite research notes by file
@@ -98,21 +101,20 @@ the reference for the mathematics.
 
 ## License
 
-- The paper text and the figures (`paper/`, except the programs and data in
-  `paper/figures/src/`, `paper/figures/data/` and `paper/figures/build.sh`)
+- The paper text and the figures (`paper/`, except the programs in
+  `paper/figures/src/` and `paper/figures/build.sh`)
   are licensed under [CC BY 4.0](paper/LICENSE).
-- The verifier, the certificate, the Lean sources and the figure programs and
-  data are licensed under the [Apache License 2.0](LICENSE).
+- The programs, the price table, the Lean sources and the figure programs are licensed under the [Apache License 2.0](LICENSE).
 
 ## Citation
 
 Adam McKenna, *Distinct distances in general position: an explicit
-improvement of the bound n/3*, preprint, October 2026,
+improvement of the bound n/3*, preprint, December 2026,
 doi:10.5281/zenodo.23680960,
 https://github.com/mysticflounder/distinct-distances-general-position.
 
 The DOI 10.5281/zenodo.23680960 resolves to the latest version. The DOI of
-version 1.0.0 alone is 10.5281/zenodo.23680961.
+version 1.0.2 alone is 10.5281/zenodo.23706854.
 
 ## Use of AI
 

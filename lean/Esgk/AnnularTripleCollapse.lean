@@ -28,24 +28,28 @@ lemma annular_same_side_sqDist_le {a x u v U V : ℝ}
     (hside : 0 ≤ v * V) :
     (u - U) ^ 2 + (v - V) ^ 2 ≤ 4 * x := by
   have hrow : 2 * a * (u - U) = (u ^ 2 + v ^ 2) - (U ^ 2 + V ^ 2) := by
-    nlinarith [heq]
-  have hcoeff : 0 ≤ 2 * a - 1 := by linarith
+    nlinarith only [heq]
+  have hcoeff : 0 ≤ 2 * a - 1 := by linarith only [ha]
   have hdu : u - U ≤ x := by
     by_cases hd : 0 ≤ u - U
-    · nlinarith [mul_nonneg hcoeff hd]
-    · linarith
+    · nlinarith only [hrow, hhi, hLo, mul_nonneg hcoeff hd]
+    · linarith only [hd, hx]
   have hdl : -x ≤ u - U := by
     by_cases hd : 0 ≤ U - u
-    · nlinarith [mul_nonneg hcoeff hd]
-    · linarith
+    · nlinarith only [hrow, hlo, hHi, mul_nonneg hcoeff hd]
+    · linarith only [hd, hx]
   have hdabs : |u - U| ≤ x := abs_le.mpr ⟨hdl, hdu⟩
   have hu : |u| ≤ 1 := by
     rw [abs_le]
-    constructor <;> nlinarith [sq_nonneg v]
+    constructor
+    · nlinarith only [hhi, sq_nonneg v, sq_nonneg (u + 1)]
+    · nlinarith only [hhi, sq_nonneg v, sq_nonneg (u - 1)]
   have hU : |U| ≤ 1 := by
     rw [abs_le]
-    constructor <;> nlinarith [sq_nonneg V]
-  have hsabs : |u + U| ≤ 2 := (abs_add_le u U).trans (by linarith)
+    constructor
+    · nlinarith only [hHi, sq_nonneg V, sq_nonneg (U + 1)]
+    · nlinarith only [hHi, sq_nonneg V, sq_nonneg (U - 1)]
+  have hsabs : |u + U| ≤ 2 := (abs_add_le u U).trans (by linarith only [hu, hU])
   have husq : |u ^ 2 - U ^ 2| ≤ 2 * x := by
     calc
       |u ^ 2 - U ^ 2| = |u - U| * |u + U| := by
@@ -57,13 +61,15 @@ lemma annular_same_side_sqDist_le {a x u v U V : ℝ}
   obtain ⟨husql, husqu⟩ := abs_le.mp husq
   have hvsq : |v ^ 2 - V ^ 2| ≤ 3 * x := by
     rw [abs_le]
-    constructor <;> nlinarith
+    constructor
+    · nlinarith only [hlo, hHi, husqu]
+    · nlinarith only [hhi, hLo, husql]
   have habs : |v - V| ≤ |v + V| := by
     have hm := sq_abs (v - V)
     have hp := sq_abs (v + V)
     have hn := abs_nonneg (v - V)
     have hN := abs_nonneg (v + V)
-    nlinarith
+    nlinarith only [hm, hp, hn, hN, hside]
   have hvclose : (v - V) ^ 2 ≤ |v ^ 2 - V ^ 2| := by
     calc
       (v - V) ^ 2 = |v - V| * |v - V| := by rw [← pow_two, sq_abs]
@@ -73,9 +79,9 @@ lemma annular_same_side_sqDist_le {a x u v U V : ℝ}
         congr 1
         ring
   have hdclose : (u - U) ^ 2 ≤ x ^ 2 := by
-    nlinarith [mul_nonneg (by linarith : 0 ≤ x - (u - U))
-      (by linarith : 0 ≤ x + (u - U))]
-  nlinarith [mul_nonneg hx (by linarith : 0 ≤ 1 - x)]
+    nlinarith only [mul_nonneg (by linarith only [hdu] : 0 ≤ x - (u - U))
+      (by linarith only [hdl] : 0 ≤ x + (u - U))]
+  nlinarith only [hdclose, hvclose, hvsq, mul_nonneg hx (by linarith only [hx1] : 0 ≤ 1 - x)]
 
 /-- Among three real transverse coordinates, two lie on the same weak side
 of zero. -/

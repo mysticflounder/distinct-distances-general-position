@@ -9,17 +9,11 @@
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\eps}{\varepsilon}
-\newcommand{\cA}{\mathcal{A}}
-\newcommand{\cR}{\mathcal{R}}
-\newcommand{\cX}{\mathcal{X}}
 \newcommand{\cD}{\mathcal{D}}
-\newcommand{\dd}{\mathfrak{d}}
-\newcommand{\qq}{\mathfrak{q}}
-\newcommand{\sbar}{\bar{s}}
-\newcommand{\ybar}{\bar{y}}
 \newcommand{\bis}{\operatorname{bis}}
-\newcommand{\cl}{\operatorname{cl}}
-\newcommand{\mavg}{m_{\mathrm{avg}}}
+\newcommand{\arm}{\operatorname{arm}}
+\newcommand{\ch}{c}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -32,7 +26,7 @@
 \title{Distinct distances in general position:\\
        an explicit improvement of the bound $n/3$}
 \author{Adam McKenna\thanks{\href{mailto:adam@flounder.net}{adam@flounder.net}}}
-\date{October 2026\\[4pt]
+\date{Version 2.0.0, December 2026\\[4pt]
       \small DOI: \href{https://doi.org/10.5281/zenodo.23680960}{10.5281/zenodo.23680960}}
 
 \begin{document}
@@ -41,17 +35,17 @@
 \begin{abstract}
 Place $n$ points in the plane so that no three are on a line and no four
 are on a circle. How many different distances must they determine? Every
-circle centred at one of the points can pass through at most three of the
-others, so the $n-1$ other points need at least $(n-1)/3$ circles, and
-there are at least $(n-1)/3$ distinct distances. I prove that every such set with $n \ge 10^4$ points
-determines more than $(1/3 + 1/40)\,n$ distinct distances. The proof first
-shows that a set with few distances must lie in a thin ring (an annulus)
-around its centre of mass. It then derives many linear inequalities that
-the distribution of the pairwise distances must satisfy, and shows that no
-distribution satisfies all of them. The last step is an explicit
-certificate: nonnegative rational weights such that the weighted sum of the inequalities is false for every possible profile. The certificate has been
-checked by an independent exact verifier, and the complete proof, with the
-certificate, has been checked by the Lean~4 proof assistant.
+circle centred at one of the points passes through at most three of the
+others, so there are at least $(n-1)/3$ distinct distances. I prove that
+the number $D$ of distinct distances satisfies $41n \le 108D + 32$ for
+every $n \ge 2$. So $D > \frac{41}{108}n - \frac{3}{10}$, where
+$\frac{41}{108} = \frac13 + \frac{5}{108} \approx 0.3796$, and
+$D > \frac38 n$ for every $n \ge 65$. The proof first shows that a set with
+few distances lies in a ring around its centre of mass. It then gives a
+price to every circle around every point, in such a way that the prices have
+a nonnegative total, while each single price obeys a local upper bound. The local bound is a finite check of integer inequalities. Two
+separate exact programs have verified it, and the complete proof, with the
+finite check, has been verified by the Lean~4 proof assistant.
 \end{abstract}
 
 \section{Introduction}
@@ -87,33 +81,22 @@ on a circle. Here every distance occurs once, so $D = 120$.}
 
 We say that $P$ is \emph{in general position} if no three points of $P$
 are collinear and no four points of $P$ are concyclic (on one circle).
-Erd\H{o}s asked whether every set of $n$ points in general position
-determines a number of distinct distances that grows faster than linearly
-in $n$ \cite[p.~101, question~(9)]{E75}. This is Problem~98 on the Erd\H{o}s
-problems website \cite{EPweb}, where it is listed as open.
+Let $h(n)$ be the smallest value of $D(P)$ over all sets $P$ of $n$ points
+in general position. Erd\H{o}s asked whether $h(n)/n \to \infty$
+\cite[p.~101, question~(9)]{E75}. This is Problem~98 in Bloom's collection
+of Erd\H{o}s problems \cite{EPweb}.
 
 \subsection{The easy bound \texorpdfstring{$n/3$}{n/3}}
 
 Fix a point $p \in P$ and draw, for every distance $r$ that occurs in $P$,
 the circle with centre $p$ and radius $r$ (Figure~\ref{fig:circles}).
-Every other point $q$ of $P$ lies on exactly one of these circles, the one
+Every other point $q$ of $P$ lies on one of these circles, the one
 of radius $|pq|$. If four points of $P$ were on one of these circles, they
 would be concyclic. So each circle holds at most three points of $P$, and
 the $n-1$ other points need at least $(n-1)/3$ circles:
 \[
   D(P) \;\ge\; \frac{n-1}{3}.
 \]
-Brass, Moser and Pach record this bound and state that no improvement of
-the form $(1/3+\eps)n$ is known, both for sets with no four points on a
-circle and for sets in general position \cite[\S5.5]{BMP05}. For sets with
-no three points collinear, Erd\H{o}s reports an argument of Szemer\'edi
-that gives a point with at least $\lfloor n/3\rfloor$ distances from it
-\cite[p.~101]{E75}. I am not aware of a bound of the form $(1/3+\eps)n$ for sets
-in general position. In the other direction, Brass, Moser and Pach list
-the upper bound $n e^{O(\sqrt{\log n})}$ for such sets, due to Erd\H{o}s,
-F\"uredi, Pach and Ruzsa \cite{EFPR93}. Without the general position
-hypothesis the minimum lies between $cn/\log n$, by the theorem of Guth and
-Katz \cite{GK}, and $Cn/\sqrt{\log n}$, attained by the square lattice.
 
 \begin{figure}[t]
 \centering
@@ -129,993 +112,975 @@ allows.}
 \subsection{The result}
 
 \begin{theorem}\label{thm:main}
-Let $P \subset \R^2$ be a set of $n \ge 10^4$ points, no three collinear and
-no four concyclic. Then
+Let $P\subset\R^2$ be a set of $n\ge2$ points, no three collinear and no
+four concyclic. Then
 \[
-  D(P) \;>\; \Bigl(\frac13 + \frac1{40}\Bigr)\, n .
+  41n\le108\,D(P)+32,
+  \qquad\text{and so}\qquad D(P)>\frac{41}{108}\,n-\frac3{10}.
 \]
 \end{theorem}
 
-The proof is by contradiction: it assumes a set of $n \ge 10^4$ points in
-general position with $D(P) \le (1/3+1/40)n$ and derives a contradiction.
-The constant $1/40$ and the threshold $10^4$ are explicit, and both enter
-through the certificate of Section~\ref{sec:cert}.
+\begin{corollary}\label{cor:38}
+Let $P$ be as in Theorem~\ref{thm:main}.
+\begin{enumerate}
+\item[(a)] If $n\ge65$, then $D(P)>\frac38n$.
+\item[(b)] If $n\ge15$, then $D(P)>\bigl(\frac13+\frac1{40}\bigr)n$.
+\item[(c)] For every fixed $A<\frac{41}{108}$ we have $D(P)>An$ for all
+$n > \frac{3}{10}\big/\bigl(\frac{41}{108}-A\bigr)$, $n \ge 2$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a)~$\frac{41}{108}-\frac38=\frac1{216}$, and $\frac{65}{216}>\frac3{10}$.
+(b)~$\frac{41}{108}-\frac13-\frac1{40}=\frac{23}{1080}$, and
+$15\cdot\frac{23}{1080}>\frac3{10}$. (c)~The condition on $n$ says that
+$\bigl(\frac{41}{108}-A\bigr)n>\frac3{10}$.
+\end{proof}
+
+For example, $10^4$ points in general position determine at least $3796$
+distances; the easy bound gives $3333$.
+
+\paragraph{Version 1.} Versions~1.0.0 to~1.0.2 of this paper proved
+$D(P) > (\frac13+\frac1{40})n$ for $n \ge 10^4$ by a different method,
+which works with the distribution of all pair distances. By
+Corollary~\ref{cor:38}(b) the present theorem contains that result, with a
+larger constant and without the condition $n \ge 10^4$. The old proof is
+not repeated here; version~1.0.2 remains available \cite{v1}.
+
+\subsection{Related work}
+
+\paragraph{Growth of $h(n)/n$.} In December 2026 two computer-checked
+proofs of $h(n)/n\to\infty$ were announced: a Lean development in the
+GitHub repository of the user ThVerg \cite{ThVerg}, and a paper of Avezzano,
+which presents a proposed written proof and a separate Lean proof by a
+related route \cite{Av,AvLean}. I have compiled the first Lean proof, and
+Lean reports that it uses only the standard axioms. I have not compiled the
+second one. As far as I know, neither has been refereed. Such a theorem is stronger than
+Theorem~\ref{thm:main} for all sufficiently large~$n$. The statements in
+\cite{ThVerg,AvLean} do not say how large $n$ must be, and I am not aware
+of an explicit threshold or growth rate. The contribution of the present
+paper is a bound with explicit constants that holds for every $n\ge2$.
+
+\paragraph{Linear bounds.} Brass, Moser and Pach \cite[\S5.5]{BMP05} record
+the bound $(n-1)/3$ and state that no improvement of the form
+$(\frac13+\eps)n$ was known, both for sets with no four points on a circle
+and for sets in general position. For sets with no three points collinear,
+Erd\H{o}s reports an argument of Szemer\'edi that gives a point with at
+least $\lfloor n/3\rfloor$ distances from it \cite[p.~101]{E75}. Two recent
+papers improve the total count for such sets, and they allow any number of
+points on a circle: \'Agoston and Bhowmick \cite{AB} prove
+$D(P)\ge\lfloor n/3\rfloor+1$ for $n\ge4$, and Bhowmick \cite{Bh} announces
+$D(P)>(\frac13+\frac1{4400})n$ for $n\ge4$ (I have read only the abstract of
+\cite{Bh}). Their hypothesis is weaker than general position, so
+Theorem~\ref{thm:main} does not contain these results. For sets in general
+position the bound of Theorem~\ref{thm:main} is the larger one for
+$n\ge28$. Indeed, $\frac{41n-32}{108}\ge\frac n3+1$ holds for $5n\ge140$,
+with equality only for $n=28$, which is not a multiple of~$3$. So
+$D(P)>\lfloor n/3\rfloor+1$ for all $n\ge28$ (Figure~\ref{fig:bounds}). Also $\frac{41n-32}{108}>(\frac13+\frac1{4400})n$
+for $n\ge7$.
+
+\paragraph{Upper bounds.} In the other direction, $h(n)\le
+n e^{O(\sqrt{\log n})}$ by a construction of Erd\H{o}s, F\"uredi, Pach and
+Ruzsa \cite{EFPR93}. Without the general position hypothesis the minimum of
+$D(P)$ lies between $cn/\log n$, by the theorem of Guth and Katz \cite{GK},
+and $Cn/\sqrt{\log n}$, attained by the square lattice.
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/fig_bounds.pdf}
+\caption{Three lower bounds for the number of distinct distances of $n$
+points in general position, drawn as the excess over $n/3$. The line is
+$\frac{41n-32}{108}-\frac n3$.}
+\label{fig:bounds}
+\end{figure}
 
 \subsection{How the proof works}\label{sec:overview}
 
-This section explains the idea of the proof without formulas.
-Figure~\ref{fig:roadmap} shows its structure.
-
-\begin{figure}[t]
-\centering
-\includegraphics{figures/fig_roadmap.pdf}
-\caption{The structure of the proof. Each box names the section where the
-step is proved.}
-\label{fig:roadmap}
-\end{figure}
+The proof is by contradiction. We assume that
+$D\le\frac{41}{108}n-\frac3{10}$.
 
 \paragraph{Step 1: few distances leave few empty slots.} Think of every
-distance $r$ in the set as providing three ``slots'' on the circle of
-radius $r$ around $p$. The $n-1$ other points fill $n-1$ of the $3D$
-slots, so $Q = 3D - (n-1)$ slots around $p$ stay empty. This number is the
-same for every point $p$. If $D$ is at most $(1/3+\delta)n$, then
-$Q \le 3\delta n + 1$: only a small fraction of the slots are empty. With $\delta = 1/40$, at every point at least about $79\%$ of the $D$ circles hold exactly three points. This is a rigid structure, and the rest of the proof shows that it cannot exist. One consequence (Section~\ref{sec:setup}) concerns isosceles triangles: at least about $85\%$ of the pairs of points $\{a,b\}$ are the base of
-exactly two isosceles triangles whose apex is a point of the set.
+distance $t$ of the set as three ``slots'' on the circle of radius $t$
+around a point $p$. The $n-1$ other points fill $n-1$ of the $3D$ slots, so
+$Q=3D-(n-1)$ slots around $p$ stay empty. This number is the same for every
+point $p$. If $D$ is close to $n/3$, then $Q$ is a small fraction of $n$.
 
-\paragraph{Step 2: the set lies in a thin ring.} The sum of the squared
-distances from a point $p$ to the other points measures how far $p$ is from
-the rest of the set. A classical identity (the parallel axis theorem of
-mechanics) says that this sum equals $n|p|^2 + S$, where $|p|$ is the
-distance from $p$ to the centroid (centre of mass) of the set and $S$ does
-not depend on $p$. So points far from the centroid have larger sums. On the
-other hand, if all slots around $p$ are full, the sum is $3\sum_r r^2$,
-summed over all the distances $r$ of the set, which also does not depend on
-$p$. So if there were no empty slots at all, every point would be at the
-same distance from the centroid: the whole set would lie on one circle,
-which general position forbids. With few empty slots, the points are
-nearly at the same distance from the centroid: after scaling, they lie in
-the \emph{annulus}
-\[
-  0.836 \;\le\; |p| \;\le\; 1,
-\]
-a ring of width about $0.16$ around the centroid. Section~\ref{sec:annulus}
-proves this, and Figures~\ref{fig:distance-lists} and~\ref{fig:annulus}
-illustrate it. The annulus is the main tool of the proof: a circle of medium radius around a point of the ring meets the ring in two short arcs, and a line that passes near the centre meets the ring in two short segments. This gives many geometric
-restrictions.
+\paragraph{Step 2: the set lies in a ring.} The sum of the squared
+distances from $p$ to the other points is $n|p|^2+S$, where $|p|$ is the
+distance from $p$ to the centroid (the centre of mass) and $S$ does not
+depend on $p$. If all slots around $p$ were full, the same sum would be
+three times the sum of the squares of all distances, which also does not
+depend on $p$. So if there were no empty slots, all points would be at the
+same distance from the centroid. With few empty slots the points are at
+nearly the same distance: there is a radius $\rho$ with
+$\frac23\rho\le|p|\le\rho$ for all $p\in P$. Sections~\ref{sec:centroid}
+and~\ref{sec:annulus} prove this. The fraction $\frac23$ needs a good bound
+for the largest distance, and for this we look closely at the points where
+the largest distance occurs.
 
-\paragraph{Step 3: inequalities for the distance profile.} The proof does
-not work with individual points. It works with the \emph{distance profile}:
-for each $\rho$ between $0$ and $2$, the fraction $\cA(\rho)$ of pairs of
-points at distance at most $\rho$, and the number of distinct distances at
-most $\rho$. These two functions are like cumulative distribution
-functions. Each geometric fact about the ring gives an inequality between
-values of these functions. Some examples: a full circle of medium radius
-around a point of the ring must contain two close points
-(Section~\ref{sec:profile}); a long pair must have its two apexes at
-distances in a known range (Section~\ref{sec:rows}); and the two apexes of
-a long pair are either very close to each other or very far apart
-(Section~\ref{sec:J}). All these inequalities are linear in the unknown
-values of the profile.
+\paragraph{Step 3: prices with a nonnegative total.} We give a price to
+every circle around every point. The price is a sum over the points on the
+circle and over the pairs of points on the circle. Section~\ref{sec:prices}
+shows that the sum of all prices is at least $0$, for a large family of
+price tables. This step uses that two points of $P$ are the base of at most
+two isosceles triangles with apex in $P$, and that the two apexes determine
+the base.
 
-\paragraph{Step 4: no profile satisfies all the inequalities.} We now have
-a system of linear inequalities in finitely many unknowns, and we want to
-show that it has no solution. There is a simple way to prove that a system
-of linear inequalities has no solution: multiply each inequality by a
-nonnegative number and add them up. If the result is a false statement such
-as $0 \le -1$, the system has no solution, because any solution would also
-satisfy the sum. Figure~\ref{fig:farkas} shows a small example. The list of
-multipliers is called a \emph{certificate}. A computer finds the
-multipliers for our system, but the computer is not needed to trust the
-result: once the multipliers are written down, anyone can check them with
-exact arithmetic on fractions. Section~\ref{sec:cert} describes the
-certificate, and Section~\ref{sec:verify} describes two checks of it: an exact verifier that does not use the program that found the multipliers, and a formal proof in the Lean proof assistant.
+\paragraph{Step 4: a local bound.} For one suitable price table,
+Section~\ref{sec:local} proves an upper bound for the price of each single
+circle. The ring from Step~2 is cut into eleven thin rings, and the
+distances into $180$ short intervals. In each of the $11\cdot180$ cases the
+bound follows from finitely many inequalities between integers, which a
+computer checks.
 
-\begin{figure}[t]
-\centering
-\includegraphics{figures/fig_farkas.pdf}
-\caption{A certificate in a small example. The three inequalities
-$x \ge 1$, $y \ge 1$ and $x + y \le 1$ have no common solution: the three
-shaded half-planes have no common point. Written as $-x \le -1$,
-$-y \le -1$, $x + y \le 1$ and added with multipliers $1, 1, 1$, they give
-$0 \le -1$. The proof of Theorem~\ref{thm:main} does the same with $8964$
-unknowns, in $60$ cases; the certificate of each case combines between
-$1083$ and $4193$ inequalities.}
-\label{fig:farkas}
-\end{figure}
+\paragraph{Step 5: adding up.} Section~\ref{sec:sum} sums the local bounds
+over all circles. The sum shows that $D>\frac{41}{108}n-\frac{61}{200}$. Since $41n-108D$ is an integer,
+this gives $41n-108D\le32$, which contradicts the assumption.
 
-\paragraph{Reading guide.} Sections~\ref{sec:setup}
-and~\ref{sec:annulus} need only plane geometry and sums.
-Sections~\ref{sec:profile}--\ref{sec:J} derive the inequalities; each
-lemma is preceded by a paragraph that says what it means.
-Section~\ref{sec:cert} assembles the certificate. Appendix~\ref{app:notation}
-lists the notation.
-
-\paragraph{Remark on weaker constants.} With fewer inequalities the same
-method gives weaker constants without a certificate file:
-Lemma~\ref{lem:J} at one radius, Lemma~\ref{lem:P}(b) with a uniform chord
-bound, Lemma~\ref{lem:Apex} at $\lambda = \sqrt3$ and Lemma~\ref{lem:M}
-combine in $15$ explicit inequalities to $D(P) > (1/3 + 1/60)n$ for
-$n \ge 10^4$. That derivation is not reproduced here.
+\paragraph{Reading guide.} Sections~\ref{sec:setup}--\ref{sec:prices}
+and~\ref{sec:sum} need only plane geometry and sums, and they are proved
+completely on paper. Section~\ref{sec:local} reduces the local bound to one
+finite statement, Proposition~\ref{prop:finite}, which is the only step
+that uses a computer. Section~\ref{sec:verify} describes how it was
+checked. Appendix~\ref{app:notation} lists the notation.
 
 \section{Empty slots and isosceles triangles}\label{sec:setup}
 
-Throughout, $P \subset \R^2$ is a set of $n \ge 2$ points in general
-position, $R$ is the set of distances determined by $P$, and $D = |R|$.
-For $p \in P$ and $r > 0$ let $C(p,r)$ be the circle with centre $p$ and
-radius $r$, and
-\[
-  d_r(p) = |P \cap C(p,r)|, \qquad \operatorname{def}_r(p) = 3 - d_r(p) .
-\]
-So $d_r(p)$ is the number of points of $P$ at distance exactly $r$ from
-$p$, and $\operatorname{def}_r(p)$ is the number of empty slots on that
-circle. Four points of $P$ on $C(p,r)$ would be concyclic, so
-$d_r(p) \le 3$ and $\operatorname{def}_r(p) \ge 0$. Every
-$q \in P \setminus \{p\}$ lies on exactly one circle $C(p,r)$ with
-$r \in R$, so $\sum_{r \in R} d_r(p) = n-1$ and
+Throughout, $P\subset\R^2$ is a set of $n\ge2$ points in general position,
+$R$ is the set of distances determined by $P$, and $D=|R|$. For $z\in P$
+and $t\in R$ let $P_t(z)$ be the set of points of $P$ at distance $t$ from
+$z$, and $d_t(z)=|P_t(z)|$. We call the pair $(z,t)$, together with the set
+$P_t(z)$, a \emph{shell} with centre $z$. A shell can be empty. Four points
+of $P_t(z)$ would be concyclic, so $d_t(z)\le3$. Every point of $P$ other
+than $z$ is in one shell with centre $z$, so for every $z\in P$
 \begin{equation}\label{eq:Q}
-  \sum_{r \in R} \operatorname{def}_r(p) \;=\; 3D - n + 1 \;=:\; Q
-  \qquad \text{for every } p \in P .
+  \sum_{t\in R}d_t(z)=n-1,\qquad
+  \sum_{t\in R}\bigl(3-d_t(z)\bigr)=3D-n+1=:Q .
 \end{equation}
-In particular $Q \ge 0$, which is the bound $D \ge (n-1)/3$. We call $Q$
-the \emph{deficit}. It is the number of empty slots around each point,
-and it is the same for all points.
+In particular $Q\ge0$, which is the easy bound. The number $Q$ counts the
+empty slots around each point.
 
-\paragraph{Isosceles triangles.} For distinct $a, b \in P$ let
-\[
-  \alpha(a,b) = \#\{z \in P\setminus\{a,b\} : |za| = |zb|\},
-\]
-the number of points $z$ of $P$ that are the apex of an isosceles triangle
-with base $ab$. Such apexes lie on the perpendicular bisector
-$\bis(a,b)$, which is a line, and no three points of $P$ are collinear, so
-$\alpha(a,b) \le 2$ (Figure~\ref{fig:isosceles}(a)). Let $N = \binom n2$
-be the number of unordered pairs and let $x_k$ be the number of unordered
-pairs with $\alpha = k$, so $N = x_0 + x_1 + x_2$.
+\paragraph{Isosceles triangles.} A \emph{pair} is an unordered pair of
+distinct points of $P$. For a pair $e=\{a,b\}$ let $\bis(e)$ be the
+perpendicular bisector of $a$ and $b$, and let $\alpha(e)$ be the number of
+points of $P$ on $\bis(e)$. These points are the apexes of the isosceles
+triangles with base $e$. No three points of $P$ are collinear, so
+$\alpha(e)\le2$ (Figure~\ref{fig:isosceles}(a)). Let $\cD$ be the set of
+pairs $e$ with $\alpha(e)=2$, and for $e\in\cD$ let $\kappa(e)$ be the pair
+of its two apexes. The next lemma says that the two apexes determine the
+base.
 
 \begin{figure}[t]
 \centering
 \includegraphics{figures/fig_isosceles.pdf}
-\caption{(a)~The apexes $z, z'$ of the isosceles triangles with base $ab$
-lie on the perpendicular bisector of $ab$. A third apex would put three
-points on one line, so a pair has at most two apexes. (b)~Why two
-different pairs cannot have the same two apexes
-(Lemma~\ref{lem:kappa}). If the pairs $f = \{a, \sigma a\}$ and $g = \{b, \sigma b\}$ both have the apexes $z, z'$, each pair is symmetric about the line $\ell = zz'$,
-and the point $c$ where the bisector of $ab$ meets $\ell$ is equidistant
-from all four points: four points on a circle.}
+\caption{(a)~The apexes $z,z'$ of the isosceles triangles with base $ab$
+lie on the perpendicular bisector of $ab$, so there are at most two.
+(b)~Lemma~\ref{lem:kappa}. If the pairs $f=\{a,\sigma a\}$ and
+$g=\{b,\sigma b\}$ both have the apexes $z,z'$, then both are symmetric
+about the line $\ell=zz'$, and the point $c$ where the bisector of $ab$
+meets $\ell$ is equidistant from all four points.}
 \label{fig:isosceles}
 \end{figure}
 
-\paragraph{What the next lemma says.} The total number of ``missing
-apexes'', $\sum (2 - \alpha)$ over all pairs, is at most $n$ times the
-number $Q$ of empty slots per point. When $D \le (1/3+\delta)n$, this says
-that at most about $3\delta n^2$ pairs have fewer than two apexes; with $\delta = 1/40$
-that is at most about $15\%$ of the $N \approx n^2/2$ pairs. The idea of
-the proof: a point $z$ is an apex of the pair $\{a,b\}$ exactly when $a$
-and $b$ lie on a common circle around $z$, and a full circle with three
-points supplies three such pairs.
-
-\begin{lemma}[apex identity]\label{lem:apex}
-Let $V = \sum_{p \in P}\sum_{r \in R} v(d_r(p))$ with $v(0) = 3$,
-$v(1) = 1$, $v(2) = v(3) = 0$. Then
-\[
-  \sum_{\{a,b\}} \bigl(2 - \alpha(a,b)\bigr) + V \;=\; nQ ,
-\]
-the sum running over the $N$ unordered pairs. Consequently
-$N - x_2 \le nQ$, and for every set $\Phi$ of ordered pairs of distinct
-points that is closed under $(a,b) \mapsto (b,a)$,
-\begin{equation}\label{eq:B2}
-  \sum_{(a,b) \in \Phi} \bigl(2 - \alpha(a,b)\bigr) \;\le\; 2nQ .
-\end{equation}
+\begin{lemma}\label{lem:kappa}
+The map $\kappa$ is injective on $\cD$.
 \end{lemma}
 
 \begin{proof}
-Count the pairs (apex $z$, unordered pair $\{a,b\} \subset C(z,r)$): a
-circle $C(z,r)$ with $d$ points gives $\binom d2$ pairs, so
-$\sum_{\{a,b\}} \alpha(a,b) = \sum_{z}\sum_{r\in R}\binom{d_r(z)}{2}$.
-Also $2N = \sum_z \sum_{r \in R} d_r(z)$, because each point $z$ has $n-1$
-partners. With \eqref{eq:Q},
-\[
-  nQ - \sum_{\{a,b\}}(2-\alpha) = \sum_z \sum_{r \in R}
-  \Bigl[(3 - d) - d + \tbinom d2\Bigr]_{d = d_r(z)},
-\]
-and $3 - 2d + \binom d2$ equals $3, 1, 0, 0$ for $d = 0, 1, 2, 3$. For the
-consequences: $2 - \alpha \ge 0$ and $V \ge 0$, so
-$N - x_2 = x_0 + x_1 \le 2x_0 + x_1 = \sum (2 - \alpha) \le nQ$; and the
-sum in \eqref{eq:B2} is at most the sum over all ordered pairs, which is
-$2\sum_{\{a,b\}}(2-\alpha) \le 2nQ$.
+Let $f\ne g$ in $\cD$ have the same two apexes $z,z'$, and let $\ell$ be the
+line $zz'$. Then $\bis(f)=\bis(g)=\ell$. Let $\sigma$ be the reflection in
+$\ell$. Then $f=\{a,\sigma a\}$ and $g=\{b,\sigma b\}$ for some $a,b\in P$
+on the same side of $\ell$, and $a\ne b$ because $f\ne g$. So
+$a,\sigma a,b,\sigma b$ are four different points. If the line $ab$ is
+perpendicular to $\ell$, all four points lie on it, which general position
+excludes. Otherwise $\bis(a,b)$ is not parallel to $\ell$ and meets $\ell$
+in a point $c$, and $|ca|=|cb|=|c\,\sigma a|=|c\,\sigma b|$. Then four
+points of $P$ lie on one circle, which general position also excludes.
 \end{proof}
 
-\paragraph{The map $\kappa$.} Let $\cD$ be the set of unordered pairs $f$
-with $\alpha(f) = 2$, so $|\cD| = x_2$. For $f \in \cD$ let $\kappa(f)$ be
-the pair of points of $P$ on $\bis(f)$, that is, the pair of its two
-apexes. The next lemma says that the two apexes determine the pair. It is
-used in Section~\ref{sec:J}.
+\paragraph{Counting pairs in shells.} A point $z$ is an apex of the pair
+$\{a,b\}$ if $a$ and $b$ lie in a common shell with centre $z$, and
+conversely. So every pair $e$ is contained in $\alpha(e)$ shells. Every
+ordered pair $(z,a)$ of distinct points gives one shell with centre $z$ that contains $a$. Hence
+\begin{equation}\label{eq:count}
+  \sum_{z,t}d_t(z)=\sum_e 2,\qquad
+  \sum_{z,t}\binom{d_t(z)}2=\sum_e\alpha(e),
+\end{equation}
+where $z$ runs over $P$, $t$ over $R$, and $e$ over all pairs. Since
+$d(3-d)=2d-2\binom d2$, we get
+\begin{equation}\label{eq:d3d}
+  \sum_{z,t}d_t(z)\bigl(3-d_t(z)\bigr)=2\sum_e\bigl(2-\alpha(e)\bigr).
+\end{equation}
 
-\begin{lemma}\label{lem:kappa}
-$\kappa$ is injective on $\cD$.
+\section{The centroid and the largest distance}\label{sec:centroid}
+
+Translate $P$ so that its centroid is the origin $o$, that is,
+$\sum_{p\in P}p=0$, and put $S=\sum_{p\in P}|p|^2$. For $z\in P$, expanding
+$|z-q|^2=|z|^2-2\ip zq+|q|^2$ gives
+\begin{equation}\label{eq:parallel}
+  \sum_{q\in P}|z-q|^2=n|z|^2+S .
+\end{equation}
+If we group the points $q$ by their distance from $z$, the same sum is
+\begin{equation}\label{eq:radial}
+  \sum_{t\in R}d_t(z)\,t^2
+  =3\sum_{t\in R}t^2-\sum_{t\in R}\bigl(3-d_t(z)\bigr)t^2 .
+\end{equation}
+
+\begin{lemma}\label{lem:rho}
+The number $3\sum_{t\in R}t^2-S$ is positive. Define $\rho>0$ by
+\begin{equation}\label{eq:rho}
+  n\rho^2=3\sum_{t\in R}t^2-S .
+\end{equation}
+Then for every $z\in P$
+\begin{equation}\label{eq:deficit}
+  \sum_{t\in R}\bigl(3-d_t(z)\bigr)t^2=n\bigl(\rho^2-|z|^2\bigr),
+\end{equation}
+and in particular $|z|\le\rho$.
 \end{lemma}
 
 \begin{proof}
-Let $f \ne g \in \cD$ with $\kappa(f) = \kappa(g) = \{z, z'\}$, and let
-$\ell$ be the line $zz'$ (Figure~\ref{fig:isosceles}(b)). Then
-$\bis(f) = \bis(g) = \ell$, so with $\sigma$ the reflection in $\ell$ we
-have $f = \{a, \sigma a\}$ and $g = \{b, \sigma b\}$. If $f$ and $g$ share
-a point, then $f = g$; so they are disjoint. If $a$ and $b$ lie on one
-line perpendicular to $\ell$, the four points $a, \sigma a, b, \sigma b$
-are collinear, which general position excludes. Otherwise $\bis(a,b)$ is
-not parallel to $\ell$ and meets $\ell$ at a point $c$, and
-$|ca| = |cb| = |c\sigma a| = |c\sigma b|$: four points of $P$ on a circle,
-which general position also excludes.
+By \eqref{eq:parallel} and \eqref{eq:radial}, $n|z|^2+S\le3\sum_tt^2$ for
+every $z$. Summing over $z$ gives $2nS\le3n\sum_tt^2$, so
+$3\sum_tt^2-S\ge S$, and $S>0$ because $P$ has at least two points.
+Equation \eqref{eq:deficit} follows from \eqref{eq:parallel},
+\eqref{eq:radial} and \eqref{eq:rho}. Its left side is nonnegative, so
+$|z|\le\rho$.
+\end{proof}
+
+So all points lie in the disk of radius $\rho$ around $o$, and
+\eqref{eq:deficit} says that a point far from the boundary of this disk
+must have many empty slots, or empty slots at large distances. To use this
+we need a bound for the largest distance $\delta=\max R$. The disk gives
+$\delta\le2\rho$. We need a little more.
+
+\paragraph{What the next lemma says.} Call $p,q\in P$ \emph{diameter
+neighbours} if $|pq|=\delta$. If every point with a diameter neighbour had
+three of them, there would be no empty slot at the distance $\delta$ around
+these points. The lemma excludes this (Figure~\ref{fig:diameter}).
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/fig_diameter.pdf}
+\caption{Lemma~\ref{lem:endpoint}. (a)~A point $x$ with three diameter
+neighbours $a,b,c$. (b)~All points of $P$ are at distance at most $\delta$
+from $x$, $a$ and $c$, so they lie in the shaded region. The circle of
+radius $\delta$ around the middle point $b$ meets this region only in $x$,
+so $x$ is the only diameter neighbour of $b$.}
+\label{fig:diameter}
+\end{figure}
+
+\begin{lemma}\label{lem:endpoint}
+Some point of $P$ has one or two diameter neighbours.
+\end{lemma}
+
+\begin{proof}
+Let $x$ be a point with at least one diameter neighbour. If it has at most
+two, we are done. Otherwise it has three; call them $a,b,c$, where
+$|ac|$ is the largest of the distances $|ab|,|bc|,|ac|$. Use coordinates in
+which $x$ is the origin (only in this proof), and put
+\[
+ r=\delta^2=|a|^2=|b|^2=|c|^2,\quad
+ f=\ip ab,\quad g=\ip bc,\quad h=\ip ac .
+\]
+Since $|a-b|^2=2r-2f$, and similarly for the other pairs, the choice of
+$a,c$ gives $h\le f$ and $h\le g$. The three points are different, so
+$f<r$ and $g<r$. Also $|ac|\le\delta$ gives $2r-2h\le r$, so $h\ge r/2>0$.
+Put
+\[
+  E=r^2-h^2,\qquad A=rf-hg,\qquad C=rg-hf .
+\]
+Then $E>0$. Also $A\ge rh-hg=h(r-g)>0$, and in the same way $C>0$. Since
+$E>0$, the vectors $a$ and $c$ are linearly independent, and
+\begin{equation}\label{eq:planar}
+  E\,b=A\,a+C\,c ,
+\end{equation}
+because both sides have the same inner products with $a$ and with $c$: for
+$a$ we have $Ar+Ch=r^2f-h^2f=Ef$, and for $c$ we have
+$Ah+Cr=r^2g-h^2g=Eg$. The inner product of \eqref{eq:planar} with $b$ is
+$Er=Af+Cg<(A+C)r$, so $E<A+C$.
+
+Now let $z\in P$ be a diameter neighbour of $b$. From $|z-b|^2=r$ we get
+$2\ip zb=|z|^2$. From $|z-a|^2\le r$ and $|z-c|^2\le r$ we get
+$2\ip za\ge|z|^2$ and $2\ip zc\ge|z|^2$. The inner product of
+\eqref{eq:planar} with $2z$ gives
+\[
+  E|z|^2=2A\ip za+2C\ip zc\ge(A+C)|z|^2 .
+\]
+Since $E<A+C$, this forces $z=0$, that is, $z=x$. So $b$ has only one diameter neighbour.
+\end{proof}
+
+\begin{lemma}\label{lem:diam}
+Every distance $t\in R$ satisfies $t\le\dfrac{2n}{n+1}\,\rho$.
+\end{lemma}
+
+\begin{proof}
+It is enough to consider $t=\delta$. If $\delta\le\rho$ the claim holds
+because $2n\ge n+1$. Let $\delta>\rho$. By Lemma~\ref{lem:endpoint} there is a
+point $z$ with $1\le d_\delta(z)\le2$. Let $q$ be a diameter neighbour of
+$z$. Then $|z|\ge\delta-|q|\ge\delta-\rho>0$. The term $t=\delta$ of
+\eqref{eq:deficit} is at least $\delta^2$, and all terms are nonnegative, so
+\[
+  \delta^2\le n\bigl(\rho^2-|z|^2\bigr)
+  \le n\bigl(\rho^2-(\delta-\rho)^2\bigr)=n(2\delta\rho-\delta^2).
+\]
+Dividing by $\delta$ gives $(n+1)\delta\le2n\rho$.
 \end{proof}
 
 \section{The annulus}\label{sec:annulus}
 
-This section proves Step~2 of the overview: a set with few distinct
-distances lies in a thin ring around its centroid. Everything here uses
-only the two expressions \eqref{eq:parallel} and \eqref{eq:radial} below
-for one sum, and the count \eqref{eq:Q}.
+\begin{proposition}\label{prop:annulus}
+If $D\le\frac{41}{108}n-\frac14$, then $\frac23\rho\le|z|\le\rho$ for every
+$z\in P$.
+\end{proposition}
 
-Translate $P$ so that its centroid is the origin, $\sum_{p} p = 0$, and
-put $S = \sum_p |p|^2$. Translation does not change distances, collinearity
-or concyclicity.
+\begin{proof}
+The upper bound is in Lemma~\ref{lem:rho}. By assumption
+$Q=3D-n+1\le\frac5{36}n+\frac14$. In \eqref{eq:deficit} we bound every
+$t^2$ by Lemma~\ref{lem:diam} and use \eqref{eq:Q}:
+\[
+  n\bigl(\rho^2-|z|^2\bigr)
+  \le Q\Bigl(\frac{2n\rho}{n+1}\Bigr)^2
+  \le\frac{\bigl(\frac5{36}n+\frac14\bigr)4n}{(n+1)^2}\;n\rho^2
+  =\frac{\frac59n^2+n}{(n+1)^2}\;n\rho^2\le\frac59\,n\rho^2 .
+\]
+The last step holds because $\frac59(n+1)^2=\frac59n^2+\frac{10}9n+\frac59$.
+So $|z|^2\ge\frac49\rho^2$.
+\end{proof}
 
-\paragraph{Two ways to compute the same sum.} For a point $p$, consider the
-sum $\sum_{q \in P} |p-q|^2$ of the squared distances from $p$ to all
-points of $P$. On one hand, expanding $|p - q|^2 = |p|^2 - 2\langle p, q
-\rangle + |q|^2$ and using $\sum_q q = 0$,
-\begin{equation}\label{eq:parallel}
-  \sum_{q \in P} |p-q|^2 \;=\; n|p|^2 + S .
+\paragraph{Units and rings.} From now on we assume, for a contradiction,
+that
+\begin{equation}\label{eq:assume}
+  D\le\frac{41}{108}n-\frac3{10},
 \end{equation}
-(This is the parallel axis theorem: the moment of inertia about $p$ is the
-moment about the centroid plus $n$ times the squared distance from the
-centroid.) So the sum grows with the distance $|p|$ from $p$ to the
-centroid. On the other hand, grouping the points $q$ by their distance $r$
-from $p$,
-\begin{equation}\label{eq:radial}
-  \sum_{q \in P} |p-q|^2 \;=\; \sum_{r \in R} d_r(p)\, r^2
-  \;=\; 3\sum_{r \in R} r^2 \;-\; \sum_{r \in R} \operatorname{def}_r(p)\, r^2 .
-\end{equation}
-The first term on the right, $3\sum_r r^2$, is the same for every point
-$p$: it would be the value of the sum if every circle around $p$ were full.
-The second term is the ``missing moment'' of the empty slots at $p$. If
-there were no empty slots, \eqref{eq:parallel} and \eqref{eq:radial} would
-give the same $|p|$ for every $p$, so all points would lie on one circle
-around the centroid. If there are few empty slots, the missing moment is
-small, and all points are \emph{nearly} at the same distance from the
-centroid. Figure~\ref{fig:distance-lists} shows the effect in random
-examples. The lemmas below make this precise.
+so Proposition~\ref{prop:annulus} applies. Scaling $P$ changes neither $D$
+nor general position, so we also assume $\rho=90$. Then
+\[
+  60\le|z|\le90\quad(z\in P),\qquad 0<t\le180\quad(t\in R).
+\]
+We cut the annulus into eleven rings with the edges
+\[
+  (g_0,\dots,g_{11})=(60,63,66,69,72,75,78,81,84,87,89,90)
+\]
+(Figure~\ref{fig:rings}). For $z\in P$ let $j(z)\in\{0,\dots,10\}$ be the
+index with $g_{j(z)}\le|z|<g_{j(z)+1}$, and $j(z)=10$ if $|z|=90$. For
+$0<t\le180$ let $i(t)=\min(\lfloor t\rfloor,179)$. So
+$g_{j(z)}\le|z|\le g_{j(z)+1}$ and $i(t)\le t\le i(t)+1$ always hold.
 
 \begin{figure}[t]
 \centering
-\includegraphics{figures/fig_distance_lists.pdf}
-\caption{Why the points lie in a ring. (a)~In a set spread over a disk, a
-point near the centre and a point near the edge see very different lists
-of distances (right: histograms of the distances from each of the two
-points to all others). (b)~In a set spread over a ring, two points at the same distance $0.92$ from the centre see nearly the same list. The list of distances from $p$ depends on $|p|$: by \eqref{eq:parallel}, the sum of the squared distances is $n|p|^2 + S$. If $D$ is close to $n/3$, every point uses most distances of the set exactly three times, so all points see nearly the same list, and by \eqref{eq:parallel} and \eqref{eq:radial} they are nearly at the same distance from the centroid. (Random sets with
-$3000$ points; they are illustrations, not sets with few distances.)}
-\label{fig:distance-lists}
+\includegraphics{figures/fig_rings.pdf}
+\caption{(a)~The annulus $\frac23\rho\le|z|\le\rho$ of
+Proposition~\ref{prop:annulus}, with its eleven rings. The points only illustrate the annulus. (b)~The ring edges in the units with $\rho=90$.}
+\label{fig:rings}
 \end{figure}
 
-\begin{lemma}\label{lem:rho}
-$\rho_A^2 := \bigl(3\sum_{r \in R} r^2 - S\bigr)/n$ is positive.
-\end{lemma}
+\section{Prices with a nonnegative total}\label{sec:prices}
 
-\begin{proof}
-Summing \eqref{eq:parallel} over $p$ gives $\sum_{p,q}|p-q|^2 = 2nS$. By
-\eqref{eq:radial} and $d_r(p) \le 3$,
-$\sum_q |p-q|^2 \le 3\sum_{r\in R} r^2$. Summing over $p$ gives
-$2nS \le 3n\sum_r r^2$, so $3\sum_r r^2 - S \ge S$, and $S > 0$ because
-$P$ has at least two points and centroid $0$.
-\end{proof}
+\subsection{The two offsets of a pair}
 
-Scale $P$ by $1/\rho_A$. Scaling preserves general position and $D$, and
-after it
-\begin{equation}\tag{N1}
-  3\sum_{r\in R} r^2 = n + S .
-\end{equation}
-For $p \in P$ put
-\[
-  m_p = \frac1n\sum_{r \in R}\operatorname{def}_r(p)\,r^2 \;\ge\; 0,
-\]
-the missing moment of $p$, divided by $n$.
-
-\begin{lemma}\label{lem:annulus}
-(N2) $|p|^2 = 1 - m_p$ for every $p \in P$. (N3) $|p| \le 1$, every
-distance in $P$ is at most $2$, and $R \subset (0,2]$. (N4) If
-$D \le (1/3+\delta)n$, then $m_p \le 12\delta + 4/n$ for every $p$.
-\end{lemma}
-
-\begin{proof}
-(N2): by \eqref{eq:parallel}, \eqref{eq:radial} and (N1),
-$n|p|^2 + S = 3\sum_r r^2 - n m_p = n + S - n m_p$. (N3) follows from
-$m_p \ge 0$: all points are in the unit disk, so any two are at distance
-at most $2$. (N4): by (N3) every $r \in R$ satisfies $r^2 \le 4$, so
-$m_p \le 4Q/n$ by \eqref{eq:Q}, and $Q = 3D - n + 1 \le 3\delta n + 1$.
-\end{proof}
-
-So after the normalization, the outer boundary of the ring is the unit
-circle, and the depth $m_p$ of a point below the unit circle (measured in
-$|p|^2$) is controlled by its empty slots. A point with all slots full
-would be on the unit circle. The general position hypothesis enters here
-only through $d_r(p) \le 3$.
-
-\paragraph{The instance.} From now on assume, for a contradiction, that
-$n \ge n_0 = 10^4$ and $D \le (1/3 + \delta)n$ with $\delta = 1/40$. Put
-$\bar m = 12\delta + 4/n_0 = 3/10 + 4/10^4$ and
-\[
-  \sbar = \frac{41821}{50000} = 0.83642, \qquad
-  \sbar^2 = \frac{1748996041}{2500000000} \le 1 - \bar m , \qquad
-  \omega := 1 - \sbar^2 \approx 0.3004 .
-\]
-By Lemma~\ref{lem:annulus}, every point of $P$ satisfies
-\begin{equation}\label{eq:annulus}
-  \sbar^2 \le |p|^2 \le 1 .
-\end{equation}
-This is \emph{the annulus}: the ring between the circles of radius
-$\sbar \approx 0.836$ and $1$ around the centroid
-(Figure~\ref{fig:annulus}(a)). The rational number $\sbar$ is chosen
-slightly below $\sqrt{1 - \bar m}$ so that all later computations are with
-exact fractions. For a smaller $\delta$ the ring is thinner
-(Figure~\ref{fig:annulus}(b)).
-
-For $p \in P$ put $y_p = |p|^2 - \sbar^2 \in [0,\omega]$, the height of
-$p$ above the inner boundary (measured in $|p|^2$), and let
-$\ybar = n^{-1}\sum_p y_p$ be its average. The final step of the proof
-splits into cases according to the value of $\ybar$.
+For a pair $\{a,b\}$ let $\ell(a,b)$ be the distance from the centroid $o$
+to the line $ab$, and let $h(a,b)$ be the distance from $o$ to $\bis(a,b)$
+(Figure~\ref{fig:shell}(b)).
 
 \begin{figure}[t]
 \centering
-\includegraphics{figures/fig_annulus.pdf}
-\caption{(a)~The annulus $\sbar \le |p| \le 1$ with
-$\sbar = 41821/50000 \approx 0.836$, drawn to scale. After the
-normalization of Section~\ref{sec:annulus}, every point of a set in
-general position with $n \ge 10^4$ and $D \le (1/3 + 1/40)n$ lies in it;
-the centroid of the set is at the centre. The dots are an illustration.
-(b)~The inner radius $\sqrt{1 - 12\delta}$ of the ring for a set with
-$D \le (1/3 + \delta)n$ (ignoring the term $4/n$). At $\delta = 1/40$ it is $\sqrt{0.7} \approx 0.837$; the proof uses the slightly smaller rational number $\sbar \approx 0.836$, which also absorbs the term $4/n$. As $\delta \to 0$ the
-ring shrinks to the unit circle, and general position does not allow
-four points on a circle.}
-\label{fig:annulus}
+\includegraphics{figures/fig_shell.pdf}
+\caption{(a)~A shell with centre $z$ and three points $a,b,c$. The three
+arms join $z$ to the points; the three bases join the points to each other.
+The dashed line through $z$ and $o$ separates the two sides. (b)~The two
+offsets of a pair: $\ell(a,b)$ is the distance from $o$ to the line $ab$,
+and $h(a,b)$ is the distance from $o$ to the perpendicular bisector.}
+\label{fig:shell}
 \end{figure}
 
-\section{The distance profile and short chords}\label{sec:profile}
-
-\paragraph{The unknowns.} For $\rho \ge 0$ let
-$N_p(\rho) = \#\{q \in P : |pq| \le \rho\}$ (with $p$ included) and
-$R(\rho) = \#\{r \in R : r \le \rho\}$. Put
+\begin{lemma}\label{lem:offsets}
+Let $u=|a|$, $v=|b|$ and $t=|ab|$. Then
 \[
-  \dd = \frac Dn, \quad \eps = \frac1n, \quad \qq = \frac Qn = 3\dd - 1 + \eps,
-  \quad \cR(\rho) = \frac{R(\rho)}n, \quad
-  \cA(\rho) = \frac1{n^2}\sum_p \bigl(N_p(\rho) - 1\bigr),
+  h(a,b)=\frac{|u^2-v^2|}{2t},\qquad
+  4t^2\,\ell(a,b)^2=2(u^2+v^2)t^2-t^4-(u^2-v^2)^2 ,
 \]
-and $\cX(\rho) = n^{-2}\sum_p\sum_{r\in R,\, r\le\rho}\operatorname{def}_r(p)$.
-In words:
+and both offsets are at most $90$.
+\end{lemma}
+
+\begin{proof}
+The bisector is the line $\{x:2\ip x{a-b}=u^2-v^2\}$, which gives the
+formula for $h$. Let $m$ be the midpoint of $ab$. The component of the
+vector $m$ along $ab$ has length $h(a,b)$ and the component perpendicular to
+$ab$ has length $\ell(a,b)$, so
+$\ell^2+h^2=|m|^2=\frac12(u^2+v^2)-\frac14t^2$. Multiplying by $4t^2$ gives
+the second formula. Finally $\ell(a,b)\le|a|\le90$, and $|u-v|\le t$ gives
+$h(a,b)\le\frac12(u+v)\le90$.
+\end{proof}
+
+If $e=\{a,b\}\in\cD$ has the apexes $\kappa(e)=\{u,v\}$, then $\bis(a,b)$ is the line
+$uv$ (Figure~\ref{fig:match}). So
+\begin{equation}\label{eq:match}
+  h(e)=\ell(\kappa(e))\qquad(e\in\cD).
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/fig_match.pdf}
+\caption{The bisector offset of a pair $\{a,b\}$ with two apexes $u,v$ is
+the line offset of the pair $\{u,v\}$, because the bisector of $ab$ is the
+line $uv$.}
+\label{fig:match}
+\end{figure}
+
+\subsection{Price tables}
+
+A \emph{price table} consists of the following numbers, for
+$0\le j,k\le10$ and $0\le i\le179$.
 \begin{itemize}
-\item $\cA(\rho)$ is the fraction of ordered pairs at distance at most
-  $\rho$: $n^2\cA(\rho)$ is the number of ordered pairs of distinct points
-  at distance at most $\rho$, and the number of unordered pairs $e$ with
-  $|e| \le \rho$ is $n^2\cA(\rho)/2$. It is a cumulative distribution
-  function of the pair distances, up to the factor $1 - \eps$.
-\item $\cR(\rho)$ is the number of distinct distances up to $\rho$,
-  divided by $n$. So $3\cR(\rho)$ is the number of slots per point on
-  circles of radius at most $\rho$, divided by $n$.
-\item $\cX(\rho)$ is the number of empty slots on circles of radius at most $\rho$, summed over all points and divided by $n^2$. Since
-  $\sum_{r\le\rho} d_r(p) = N_p(\rho) - 1$ (filled slots), we have
-  $\cX = 3\cR - \cA$.
-\item $\dd$, $\eps$ and $\qq$ are the number of distances, $1$ and the
-  deficit, all divided by $n$.
+\item \emph{Pair weights} $W_{jk}(i)\ge0$ with $W_{jk}(i)=W_{kj}(i)$ and
+$W_{jk}(0)\ge W_{jk}(1)\ge\dots\ge W_{jk}(179)$.
+\item \emph{Transfers} $A_{jk}(i)$, of any sign, with
+$A_{jk}(i)=-A_{kj}(i)$.
+\item \emph{Offset prices} $0\le y_0\le y_1\le\dots\le y_{100}$. For
+$0\le x\le90$ put $y(x)=y_m$ with $m=\lfloor\frac{10}9x\rfloor$. So $y$ is a
+nondecreasing step function with steps of width $\frac9{10}$, and
+$y(x)\le y_{100}$.
 \end{itemize}
-The proof treats the values of these functions at finitely many radii as
-the unknowns of a linear system. Figure~\ref{fig:profile} in
-Section~\ref{sec:remarks} shows what a solution of that system looks like
-when $\delta$ is slightly larger than $1/40$.
+For distinct $a,b\in P$ put
+\[
+  w(a,b)=W_{j(a)j(b)}\bigl(i(|ab|)\bigr),\qquad
+  f(a,b)=A_{j(a)j(b)}\bigl(i(|ab|)\bigr),
+\]
+so $w(a,b)=w(b,a)$ and $f(a,b)=-f(b,a)$. The price of the arm from $z$ to
+$a$ is
+\[
+  \arm(z,a)=w(z,a)+f(z,a)+y(h(z,a))-y(\ell(z,a)),
+\]
+and the \emph{price of the shell} $(z,t)$ with $d=d_t(z)$ is
+\begin{equation}\label{eq:price}
+  \ch(z,t)=\sum_{a\in P_t(z)}\arm(z,a)
+  -\sum_{\{a,b\}\subset P_t(z)}w(a,b)+y_{100}\,d(3-d).
+\end{equation}
 
-\paragraph{Facts.} (F1) $\cR$, $\cA$ and $\cX$ are nondecreasing,
-$0 \le \cX \le \qq$ and $\cR \le \dd$. (F2) $\cR(2) = \dd$ and
-$\cA(2) = 1 - \eps$, by (N3). (F3) $1/3 - 1/(3n_0) \le \dd \le 1/3 + \delta$
-and $0 < \eps \le 1/n_0$.
+\paragraph{What the next proposition says.} Each pair of points is an arm
+twice, once from each end, and a base at most twice. So the weights $w$
+that are paid for arms are not less than the weights that are returned for
+bases. A transfer moves price from one end of a pair to the other, and the
+two ends cancel. The offset prices are controlled by the injection
+$\kappa$.
 
-\paragraph{Short chords.} The first geometric consequence of the annulus
-concerns a circle $C(p,r)$ around a point $p$ of the ring. If the radius $r$ is neither very small nor very large, the circle leaves the ring and comes back, and the part of it inside the ring consists of two arcs, mirror images of each other in the line through $0$ and $p$ (Figure~\ref{fig:chord}). (A very small circle can lie entirely inside the ring; then the lemma below gives no useful bound, and the certificate uses the lemma only for radii where it does.) If the circle holds three points of $P$, two of
-them are on the same arc, so they are close to each other. The next lemma computes how close. In it, $\varphi$ is the angle at $p$, measured from the direction that points away from $0$; $L$ and $L + w$ are the values of $\cos\varphi$ at which $C(p,r)$ crosses the inner and the outer boundary circle of the annulus; $\cl$ clamps a number to $[-1,1]$; and $f$ is the angle that one arc spans, seen from $p$.
+\begin{proposition}\label{prop:total}
+For every price table, $\displaystyle\sum_{z\in P}\sum_{t\in R}\ch(z,t)\ge0$.
+\end{proposition}
+
+\begin{proof}
+Each ordered pair $(z,a)$ of distinct points is an arm in one shell, so
+each unordered pair $e$ contributes two arms. Their transfers cancel. By
+\eqref{eq:count} the pair $e$ is a base in $\alpha(e)$ shells. With
+\eqref{eq:d3d} the total is
+\[
+  \sum_e\Bigl[\bigl(2-\alpha(e)\bigr)w(e)
+  +2\Bigl(y(h(e))-y(\ell(e))+y_{100}\bigl(2-\alpha(e)\bigr)\Bigr)\Bigr].
+\]
+Here $(2-\alpha(e))w(e)\ge0$. It remains to show that
+\begin{equation}\label{eq:offsum}
+  \sum_e\bigl(y_{100}-y(\ell(e))\bigr)\;\ge\;
+  \sum_e\Bigl(y_{100}-y(h(e))-y_{100}\bigl(2-\alpha(e)\bigr)\Bigr).
+\end{equation}
+If $\alpha(e)\le1$, the term of $e$ on the right is at most $-y(h(e))\le0$.
+If $\alpha(e)=2$, it is $y_{100}-y(h(e))=y_{100}-y(\ell(\kappa(e)))$ by
+\eqref{eq:match}. So the right side is at most
+$\sum_{e\in\cD}\bigl(y_{100}-y(\ell(\kappa(e)))\bigr)$. By
+Lemma~\ref{lem:kappa} the pairs $\kappa(e)$ are all different, and all terms on the left side of \eqref{eq:offsum} are
+nonnegative. So this sum is at most the left side.
+\end{proof}
+
+\section{The local bound}\label{sec:local}
+
+\subsection{Statement}
+
+Besides the price table we use constants
+\[
+  T=\frac{37\,962\,963}{10^8},\qquad \mu=\frac{6\,413\,896}{10^8},\qquad
+  q=\frac5{36},
+\]
+and for each ring $j$ two numbers $\eta_j\ge0$ and $\nu_j$, listed in
+Table~\ref{tab:cells}. For a ring $j$, a number $d\in\{0,1,2,3\}$, and real
+numbers $u,t$, put
+\begin{equation}\label{eq:moment}
+\begin{split}
+  M_j(u,t,d)={}&Td+\mu\Bigl((6-d)\frac{t^2}{90^2}-2d\Bigr)\\
+  &+\eta_j\Bigl(d\Bigl(1-\frac{u^2}{90^2}\Bigr)-(3-d)\frac{t^2}{90^2}\Bigr)
+  +\nu_j\bigl(q\,d-(3-d)\bigr).
+\end{split}
+\end{equation}
+These terms are chosen because we can compute their sums over $t\in R$ with
+the identities of Sections~\ref{sec:setup} and~\ref{sec:centroid}; this is
+done in Section~\ref{sec:sum}.
+
+\begin{proposition}[local bound]\label{prop:local}
+Assume \eqref{eq:assume} and $\rho=90$. There is a price table such that every shell $(z,t)$, $z\in P$, $t\in R$,
+satisfies
+\[
+  M_{j(z)}\bigl(|z|,t,d_t(z)\bigr)+\ch(z,t)\le1 .
+\]
+\end{proposition}
+
+The price table is the file \texttt{shell-bound-refined.json} that
+accompanies this paper (Section~\ref{sec:verify}). All its entries are
+integers divided by $10^8$. The integers are stored under the keys
+\texttt{W}, \texttt{A} (for the pairs $j\le k$ in lexicographic order) and
+\texttt{Y}. The file also contains the constants
+$\texttt{T}=10^8T$, $\texttt{M}=-10^8\mu$, $\texttt{H}=(-10^8\eta_j)_j$ and
+$\texttt{V}=(10^8\nu_j)_j$. Figure~\ref{fig:tables} shows the pair weights
+and the offset prices; the transfers have absolute value at most $0.095$.
 
 \begin{figure}[t]
 \centering
-\includegraphics{figures/fig_chord.pdf}
-\caption{Lemma~\ref{lem:C}. (a)~A circle $C(p,r)$ of medium radius around a point $p$ of the annulus meets the annulus in two arcs (thick), mirror images in the
-line through the centroid $0$ and $p$. Seen from $p$, each arc spans the
-angle $f$. Of three points $q_1, q_2, q_3$ of $P$ on the circle, two lie
-on the same arc. (b)~A zoom on the upper arc: $q_1$ and $q_2$ are joined by
-a short chord. Here $|p| = 0.92$, $r = 0.8$ and $f \approx 13^\circ$.}
-\label{fig:chord}
+\includegraphics{figures/fig_tables.pdf}
+\caption{The price table. (a)~The pair weights $W_{jk}$ as functions of the
+length, for all $66$ pairs of rings (grey), with three of them highlighted.
+(b)~The offset price $y$.}
+\label{fig:tables}
 \end{figure}
 
-For $\tau > 0$ and an interval $I$ let $C(I,\tau)$ be the statement: for
-every $p \in P$ and every $r \in R\cap I$ with $d_r(p) = 3$, two of the
-three points of $P$ on $C(p,r)$ are at distance at most $\tau$.
+\subsection{The finite statement}
 
-\begin{lemma}[same-side chord]\label{lem:C}
-Let $p \in P$, $a = |p|$, $r > 0$,
-$L = (\sbar^2 - a^2 - r^2)/(2ar)$, $w = (1-\sbar^2)/(2ar)$, let $\cl$ be
-the clamp to $[-1,1]$ and $f = \arccos(\cl L) - \arccos(\cl(L+w)) \in
-[0,\pi]$. Then any three points of $P$ on $C(p,r)$ contain two at squared
-distance at most $2r^2(1 - \cos f)$.
-\end{lemma}
-
-\begin{proof}
-Rotate so that $p = (a,0)$ and write $q = p + r(\cos\varphi, \sin\varphi)$.
-Then $|q|^2 = a^2 + r^2 + 2ar\cos\varphi$, so by \eqref{eq:annulus} a point
-$q \in P\cap C(p,r)$ has $\cos\varphi \in [L, L+w]$. Two of three points
-lie in the same closed half $\varphi \in [0,\pi]$ or $\varphi \in
-[\pi,2\pi]$; reflecting both in the first axis if needed (this preserves
-their distance), both lie in $[0,\pi]$. Since $\cos$ is a decreasing
-bijection $[0,\pi] \to [-1,1]$, both angles lie in
-$[\arccos \cl(L+w), \arccos \cl L]$, so they differ by at most $f$, and the
-two points are at distance $2r\sin(|\Delta\varphi|/2) \le 2r\sin(f/2)$.
-\end{proof}
-
-The bound of Lemma~\ref{lem:C} depends on $a = |p|$ and $r$. A computer
-can only check finitely many cases, so the next lemma gives one bound for
-a whole box of values $a \in [a_0, a_1]$, $r \in [r_0, r_1]$. Covering
-the annulus and a range of radii by finitely many boxes then proves a
-statement $C(I, \tau)$.
-
-\begin{lemma}[box bound]\label{lem:Cbox}
-Let $\sbar \le a_0 < a_1 \le 1$ and $0 < r_0 < r_1$. Put
-$L_{\mathrm{lo}} = (\sbar^2 - a_1^2 - r_1^2)/(2a_0r_0)$,
-$L_{\mathrm{hi}} = (\sbar^2 - a_0^2 - r_0^2)/(2a_1r_1)$,
-$w_{\mathrm{hi}} = (1-\sbar^2)/(2a_0r_0)$,
-\[
-  \Lambda = \{L_{\mathrm{lo}}, L_{\mathrm{hi}}\} \cup
-  \bigl(\{-1,\, 1 - w_{\mathrm{hi}}\} \cap [L_{\mathrm{lo}}, L_{\mathrm{hi}}]\bigr),
-\]
-and let $\beta \le \min_{L \in \Lambda}\bigl[\cl L\cdot \cl(L+w_{\mathrm{hi}})
-+ \sqrt{(1 - (\cl L)^2)(1 - (\cl(L+w_{\mathrm{hi}}))^2)}\bigr]$. Then for every
-$a \in [a_0,a_1]$ and $r \in [r_0, r_1]$ the bound of Lemma~\ref{lem:C} is at
-most $2r_1^2(1-\beta)$. Also, for every $r \in (0, r_1]$, any two points of
-$C(p,r)$ are at squared distance at most $4r_1^2$.
-\end{lemma}
-
-\begin{proof}
-The numerator $\sbar^2 - a^2 - r^2$ is negative and the denominator $2ar$ is
-positive, so $L \in [L_{\mathrm{lo}}, L_{\mathrm{hi}}]$ and
-$w \le w_{\mathrm{hi}}$. For fixed $L$, $f(L,w)$ is nondecreasing in $w$.
-For fixed $w$, $f(\cdot,w)$ is continuous and is: $0$ if $L + w \le -1$;
-increasing when $L < -1 < L + w \le 1$; on $-1 \le L$, $L + w \le 1$ its
-derivative $-1/\sqrt{1-L^2} + 1/\sqrt{1-(L+w)^2}$ is $\le 0$ for
-$L \le -w/2$ and $\ge 0$ for $L \ge -w/2$, so it decreases and then
-increases; decreasing when $-1 \le L \le 1 < L+w$; $0$ if $L > 1$; and
-$\pi$ on $[1-w, -1]$ when $w > 2$. When $w \le 2$ we have
-$-1 \le -w/2 \le 1 - w$, so the only interior local maxima are at $-1$ and
-$1-w$. Hence the maximum of $f(\cdot, w_{\mathrm{hi}})$ on
-$[L_{\mathrm{lo}}, L_{\mathrm{hi}}]$ is attained at a point of $\Lambda$.
-Finally $\cos(\arccos u - \arccos v) = uv + \sqrt{1-u^2}\sqrt{1-v^2}$, so
-$\cos f \ge \beta$ on the box, and $2r^2(1-\cos f) \le 2r_1^2(1-\beta)$.
-The last claim holds because $C(p,r)$ has diameter $2r$.
-\end{proof}
-
-In the certificate, every statement $C(I,\tau)$ that an inequality needs
-is proved by covering $[\sbar, 1] \times \overline I$ with finitely many
-boxes, on each of which Lemma~\ref{lem:Cbox} gives a bound at most
-$\tau^2$, with square roots rounded so that $\beta$ is a lower bound; a
-box with $r_0 = 0$ uses the bound $4r_1^2$. When no such cover exists for
-an interval, the corresponding inequality is not used.
-
-\section{Pair counts, apex ranges, a cap and a moment}\label{sec:rows}
-
-This section derives four families of inequalities for the profile.
-
-\paragraph{What the next lemma says.} Count, for each point $p$, the pairs
-$\{q, q'\}$ of points on a common circle around $p$ that are at distance
-at most $\rho$ from each other. A pair is counted once for each of its
-apexes, so at most twice, and the total count is at most twice the number
-of close pairs, which is $n^2\cA(\rho)$. On the other hand, a circle of radius at most $\rho/2$ has
-diameter at most $\rho$, so all of its pairs are close; and a full circle
-of radius in $(\rho/2, r']$ has a close pair by the chord statement.
-Comparing the two counts gives lower bounds for $\cA(\rho)$, the fraction
-of close pairs, in terms of the profile at other radii.
-
-\begin{lemma}[pair counts]\label{lem:P}
-Let $\rho > 0$ and $\rho/2 < r' \le 2$, and assume $C((\rho/2, r'], \rho)$.
-Then
-\begin{align*}
-  &\text{(a)}\quad \cA(\rho) \ge \cA(r') - 2\cR(r'),\\
-  &\text{(b)}\quad \cA(\rho) \ge \cA(\rho/2) + \cA(r') - \cR(\rho/2) - 2\cR(r'),\\
-  &\text{(c)}\quad \cA(\rho) \ge \cA(r') - \cA(\rho/2) - 2\cR(r') + 2\cR(\rho/2).
-\end{align*}
-\end{lemma}
-
-\begin{proof}
-Let $I_p = \sum_{r \in R}\#\{\{q,q'\} \subset P\cap C(p,r) : |qq'| \le \rho\}$.
-An unordered pair $\{q,q'\}$ with $|qq'| \le \rho$ is counted once for each
-apex $p$, that is $\alpha(q,q') \le 2$ times, so
-$\sum_p I_p \le 2\#\{\{q,q'\}: |qq'| \le \rho\} = n^2\cA(\rho)$. A radius
-$r \le \rho/2$ contributes $\binom{d_r(p)}2$ to $I_p$, because all pairs on
-$C(p,r)$ are within $2r \le \rho$. A radius $r \in (\rho/2, r']$ contributes
-at least $[d_r(p) = 3] \ge d_r(p) - 2$ by the hypothesis, where $[d_r(p) = 3]$ is $1$ if $d_r(p) = 3$ and $0$ otherwise. For
-$d \in \{0,1,2,3\}$, $\binom d2 \ge d - 2$, $\binom d2 \ge 2d-3$ and
-$\binom d2 \ge 0$. Dropping the radii above $r'$ and using
-$\sum_{r \le y} d_r(p) = N_p(y) - 1$, the three choices, used for the radii $r \le \rho/2$, give in this order, for each $p$,
-$I_p \ge N_p(r') - 1 - 2R(r')$, $I_p \ge (N_p(\rho/2) - 1) + (N_p(r') - 1) -
-R(\rho/2) - 2R(r')$, and $I_p \ge N_p(r') - N_p(\rho/2) - 2R(r') +
-2R(\rho/2)$. Sum over $p$ and divide by $n^2$.
-\end{proof}
-
-\paragraph{What the next lemma says.} Take a long pair $\{a,b\}$, with
-$|ab| > \lambda$, and an apex $z$ of it. All three points lie in the
-annulus, and this restricts the distance $r = |za|$: its square lies
-between two explicit numbers $\mathrm{lo}(\lambda)$ and
-$\mathrm{hi}(\lambda)$. By Lemma~\ref{lem:apex}, most long pairs have two
-apexes. So the set must have many pairs $(z, a)$ with distance in the
-allowed range, and this is a lower bound for the increase of $\cA$ over
-that range.
-
-\begin{lemma}[apex range]\label{lem:Apex}
-Let $0 < \lambda < 2$ with $\lambda^2 \ge 4\omega$, put
-$\mathrm{lo}(\lambda) = \sbar^2 + 1 - \sbar\sqrt{4-\lambda^2}$ and
-$\mathrm{hi}(\lambda) = 2 + \sqrt{4 - \lambda^2}$, take
-$0 < w^2 \le \mathrm{lo}(\lambda)$ and $\mathrm{hi}(\lambda) \le h^2 \le 4$,
-and assume $C((w,2],\lambda)$. Then
-\[
-  2\bigl(1-\eps-\cA(\lambda)\bigr) - \tfrac43\bigl(\cA(h) - \cA(w)\bigr)
-  \;\le\; 2\qq .
-\]
-\end{lemma}
-
-\begin{proof}
-(i) Let $z \notin \{a,b\}$ with $|za| = |zb| = r$ and $|ab| > \lambda$. Put
-$u = |a|^2 + |b|^2$ and $\zeta = |z|$. The parallelogram law gives
-$|a+b|^2 = 2u - |ab|^2 < 2u - \lambda^2$, and
-$2r^2 = |z-a|^2 + |z-b|^2 = 2\zeta^2 + u - 2\langle z, a+b\rangle$. Hence
-$\Psi^- < 2r^2 < \Psi^+$ with
-$\Psi^\pm = 2\zeta^2 + u \pm 2\zeta\sqrt{2u - \lambda^2}$. By
-\eqref{eq:annulus}, $\zeta \in [\sbar,1]$ and $u \in [2\sbar^2, 2]$. Then
-$\partial_\zeta \Psi^- \ge 4\sbar - 2\sqrt{4 - \lambda^2} \ge 0$ and, at
-$\zeta = \sbar$, $\partial_u\Psi^- = 1 - 2\sbar/\sqrt{2u-\lambda^2} \le 0$
-for $u \in (\lambda^2/2, 2]$, both because $4\sbar^2 \ge 4 - \lambda^2$;
-the actual $u$ lies in $(\lambda^2/2, 2]$ because $0 \le |a+b|^2 < 2u - \lambda^2$, and $\Psi^-$ is continuous on
-$[\lambda^2/2, 2]$. So
-$\Psi^- \ge \Psi^-(\sbar, 2) = 2\,\mathrm{lo}(\lambda)$, and
-$\Psi^+ \le 4 + 2\sqrt{4-\lambda^2} = 2\,\mathrm{hi}(\lambda)$.
-
-(ii) Let $\Phi$ be the set of ordered pairs $(a,b)$ with $|ab| > \lambda$;
-$|\Phi| = n^2(1 - \eps - \cA(\lambda))$. Each apex $z$ of $(a,b) \in \Phi$
-lies at a distance $r$ from $a$ with $\mathrm{lo} < r^2 < \mathrm{hi}$ by
-(i), so $w < r \le h$. A circle $C(z,r)$ with $d$ points of $P$ carries at
-most $\frac43 d$ ordered pairs of $\Phi$: none for $d \le 1$, two for
-$d = 2$, and for $d = 3$ at most four, because $C((w,2],\lambda)$ gives a
-pair within $\lambda$. Hence $\sum_\Phi \alpha \le \frac43\sum_z\#\{q :
-w < |zq| \le h\} = \frac43 n^2(\cA(h) - \cA(w))$. Insert this into
-\eqref{eq:B2}, $2|\Phi| - \sum_\Phi\alpha \le 2nQ$, and divide by $n^2$.
-\end{proof}
-
-\paragraph{What the next lemma says.} The centroid is at the origin, so
-the points cannot all crowd on one side of it. Around each point $z$, a
-weight that is large near $z$ and averages to $1$ over the set then shows
-that not too many points are close to $z$. The result is an upper bound
-for a weighted average of $\cA$ over the radii up to $\rho_e \approx 1.75$.
-
-\begin{lemma}[averaged cap]\label{lem:K}
-Let $\rho_e^2 = 2\sbar^2 + 2\sbar$. For $0 < g_1 < \dots < g_m \le \rho_e$,
-$\sum_{i<m} \cA(g_i)(g_{i+1}^2 - g_i^2) \le 2\sbar$.
-\end{lemma}
-
-\begin{proof}
-Fix $z \in P$, $\zeta = |z| \in [\sbar, 1]$, and put
-$F(q) = 1 + \langle q, z/\zeta\rangle$. By (N3), $F \ge 0$ on $P$, and
-$\sum_q F(q) = n$ because the centroid is $0$. Since
-$\langle q, z/\zeta\rangle = (|q|^2 + \zeta^2 - |q-z|^2)/(2\zeta)$,
-\eqref{eq:annulus} gives $F(q) \ge \varphi_\zeta(|q-z|)$ with
-$\varphi_\zeta(t) = 1 + (\sbar^2 + \zeta^2 - t^2)/(2\zeta)$. Its
-derivative in $\zeta$ is $\frac12 - (\sbar^2 - t^2)/(2\zeta^2) \ge 0$
-for $\zeta \ge \sbar$, so $\varphi_\zeta \ge \varphi_{\sbar} =
-(\rho_e^2 - t^2)/(2\sbar)$. Therefore
-$n \ge \sum_q \max(0, \varphi_{\sbar}(|qz|)) =
-\frac1{\sbar}\int_0^{\rho_e} t\,N_z(t)\,dt$. Summing over $z$,
-$\int_0^{\rho_e} t\,(n^2\cA(t) + n)\,dt \le \sbar n^2$, so
-$\int_0^{\rho_e} t\cA(t)\,dt \le \sbar$. Since $\cA$ is nondecreasing, the
-left side of the claim is at most twice this integral.
-\end{proof}
-
-\paragraph{What the next lemma says.} The average of $|pq|^2$ over all ordered pairs $(p,q)$ is $2S/n$ by \eqref{eq:parallel}, and by (N2) $S/n$, the average of $|p|^2$, is $1$ minus the average missing moment. Written in terms of the profile, this gives an exact identity
-between $\cA$, $\cX$ and the deficit $\qq$. Since the profile is only known
-at grid points, the proof uses it as two inequalities (lower and upper Riemann sums). The proof writes the average missing moment as the Stieltjes integral $\int_0^2 \rho^2\,d\cX(\rho)$, which here is the finite sum, over $r \in R$, of $r^2$ times the jump of $\cX$ at $r$, and then integrates by parts.
-
-\begin{lemma}[second moment]\label{lem:M}
-$\int_0^2 \rho\,\bigl(\cA(\rho) + 2\cX(\rho)\bigr)\,d\rho = 1 + 4\qq - 2\eps$.
-The integrand is nondecreasing by (F1), so on a partition
-$0 = g_0 < \dots < g_m = 2$ the sum
-$\sum_i \frac12(g_{i+1}^2 - g_i^2)(\cA + 2\cX)(g_i)$ is at most
-$1 + 4\qq - 2\eps$, and the same sum with $(\cA + 2\cX)(g_{i+1})$ is at
-least $1 + 4\qq - 2\eps$.
-\end{lemma}
-
-\begin{proof}
-For each ordered pair $(p,q)$, $p = q$ allowed,
-$2 - |pq|^2/2 = \int_{|pq|}^2 \rho\,d\rho$ by (N3). Summing and dividing by
-$n^2$: the left side becomes $\int_0^2 \rho(\cA + \eps)\,d\rho$, and the
-right side becomes $2 - S/n = 1 + \mavg$ with $\mavg = n^{-1}\sum_p m_p$,
-by $\sum_{p,q}|p-q|^2 = 2nS$ and (N2). Finally
-$\mavg = \int_0^2 \rho^2\,d\cX(\rho) = 4\cX(2) - 2\int_0^2\rho\cX(\rho)\,d\rho$
-with $\cX(2) = \qq$ by (N3) and \eqref{eq:Q}.
-\end{proof}
-
-\section{Apex bands}\label{sec:AB}
-
-\paragraph{What this section does.} Lemma~\ref{lem:Apex} uses the worst
-case over all positions in the annulus. This section keeps more
-information. For an isosceles triangle $(z,a,b)$ with a long base $ab$,
-the geometry of the annulus confines the apex distance $r = |za|$ to a range whose ends move linearly with the heights $y_a + y_b$ and $y_z$ of the three points above the inner boundary. Splitting the
-triangles into bands by the value of $r$ and recording the total heights
-in each band gives linear inequalities whose coefficients involve
-$\ybar$, the average height. Part (AB5) is the only place where $\ybar$
-multiplies an unknown; this is why the final step splits into cases by
-$\ybar$.
-
-Fix a rational $\lambda < 2$ such that $C((0,2],\lambda)$ holds. Let $\Phi$
-be the set of ordered pairs with $|ab| > \lambda$ and
-$T = \{(z,a,b) : (a,b) \in \Phi,\ z \notin\{a,b\},\ |za| = |zb|\}$, the
-isosceles triangles with a long base. Fix
-$e_0 < e_1 < \dots < e_m = 2$ with $e_0 \le \lambda/2$, let $T_j$ be the
-triangles with $e_j < |za| \le e_{j+1}$, and put $W_j = |T_j|/n^2$,
-$U_j = n^{-2}\sum_{T_j}(y_a + y_b)$, $V_j = n^{-2}\sum_{T_j} y_z$, and for
-$t > 0$, $K^\pm(t) = (4 \pm t)\sbar^2 \pm (4\sbar^2 - \lambda^2)/t$. Here $t > 0$ is a free parameter, $x^+ = \max(x, 0)$, and $W_j$, $U_j$, $V_j$ depend on $\lambda$ and on the band edges.
-
-\begin{lemma}[apex bands]\label{lem:AB}
+Fix a ring $j$ for the centre and a length interval $[i,i+1]$. A shell
+with centre $z$ in ring $j$ and $t\in[i,i+1]$ has at most three points, and
+each of them is in some ring $k$. By the triangle inequality for the
+triangle $o,z,a$, only rings $k$ with
+\begin{equation}\label{eq:feasible}
+  g_j\le g_{k+1}+i+1,\qquad g_k\le g_{j+1}+i+1,\qquad i\le g_{j+1}+g_{k+1}
+\end{equation}
+can occur. We call these rings \emph{feasible} for $(j,i)$. We compare the
+price of the shell with a price that depends only on the rings of its
+points and on the sides of the line $zo$ on which they lie. For this we
+need, for all feasible $k,l$ and for $\sigma\in\{1,-1\}$:
 \begin{itemize}
-\item[(AB0)] $\ybar = \omega - 4\qq + 2\int_0^2 \rho\,\cX(\rho)\,d\rho$.
-\item[(AB1)] $\sum_j W_j \ge 2(1 - \eps - \cA(\lambda)) - 2\qq$.
-\item[(AB2)] $W_j \le \frac43\bigl(\cA(e_{j+1}) - \cA(e_j)\bigr)$.
-\item[(AB3)] $(1 + 2/t)U_j + (2+t)V_j \ge (2e_j^2 - K^+(t))W_j$.
-\item[(AB4)] $(2/t - 1)^+U_j + (t-2)^+V_j \ge (K^-(t) - 2e_{j+1}^2)W_j$.
-\item[(AB5)] $\sum_j U_j \le 12\,\ybar\,(\dd - \cR(\lambda))$ and, for
-  every $h \le \lambda/2$, $\sum_j V_j \le 4\,\ybar\,(\dd - \cR(h))$.
+\item numbers $-1\le x_k^-\le x_k^+\le1$, which will enclose the cosine of the
+angle at $z$ between $zo$ and the arm;
+\item indices $m_k^+,m_k^-\in\{0,\dots,100\}$, which will bound the steps of
+$y$ for the two offsets of the arm;
+\item indices $s_{kl}^\sigma\in\{0,\dots,179\}$, which will bound the
+length interval of a base, where $\sigma=1$ means that its two points are
+on the same side of the line $zo$, and $\sigma=-1$ that they are on
+opposite sides;
+\item real numbers $\beta_0,\beta_1,\beta_2,\beta_3$, the \emph{budgets}.
 \end{itemize}
-\end{lemma}
-
-\begin{proof}
-Every triangle of $T$ has $2|za| \ge |ab| > \lambda$ and $|za| \le 2$, so it
-lies in exactly one band. (AB0): $n^{-1}\sum_p|p|^2 = 1 - \mavg$ by (N2),
-and $\mavg = 4\qq - 2\int_0^2\rho\cX$ as in the proof of
-Lemma~\ref{lem:M}. (AB1): $|T| = \sum_\Phi\alpha \ge 2|\Phi| - 2nQ$ by
-\eqref{eq:B2}. (AB2): fix $z$ and a radius $r$ in the band; $C(z,r)$
-carries at most $\frac43 d_r(z)$ ordered pairs of $\Phi$, as in
-Lemma~\ref{lem:Apex}(ii), now using $C((0,2],\lambda)$; sum over the radii
-in the band and over $z$.
-
-For (AB3) and (AB4) take $(z,a,b) \in T$, $r = |za|$, $\ell = |ab|$, and
-write $|z|^2 = \sbar^2 + y_z$, $u = |a|^2 + |b|^2 = 2\sbar^2 + Y$ with
-$Y = y_a + y_b$, and $\Theta = 2u - \lambda^2 = 4\sbar^2 - \lambda^2 + 2Y$.
-As in Lemma~\ref{lem:Apex}, $2r^2 = 2|z|^2 + u - 2\langle z, a+b\rangle$ and
-$|a+b|^2 = 2u - \ell^2 < \Theta$, so $\Theta > 0$ and, by
-the Cauchy--Schwarz and AM--GM inequalities,
-$|2\langle z,a+b\rangle| < 2\sqrt{|z|^2 \Theta} \le t|z|^2 + \Theta/t$.
-Hence
+For $u,t>0$ and $v\ge0$ let
 \[
-  K^-(t) + (1 - 2/t)Y + (2-t)y_z \;<\; 2r^2 \;<\; K^+(t) + (1+2/t)Y + (2+t)y_z .
+  \varphi(u,t,v)=\frac{u^2+t^2-v^2}{2ut}.
 \]
-On $T_j$, $r > e_j$; summing the right inequality over $T_j$ gives (AB3).
-On $T_j$, $r \le e_{j+1}$, so $(2/t - 1)Y + (t-2)y_z > K^-(t) - 2e_{j+1}^2$;
-replace the coefficients by their positive parts ($Y, y_z \ge 0$) and sum,
-which gives (AB4).
+By the law of cosines this is the cosine of the angle at $z$ in a triangle
+$o,z,a$ with $|z|=u$, $|za|=t$ and $|a|=v$. Consider the following
+conditions.
 
-(AB5): $\Phi$ is symmetric, so $\sum_T (y_a + y_b) = 2\sum_{(a,b)\in\Phi}
-\alpha(a,b)\,y_a \le 4\sum_a y_a M_a$ with $M_a = \#\{b : |ab| > \lambda\}
-= \sum_{r > \lambda} d_r(a) \le 3(D - R(\lambda))$. The ordered pairs of
-$\Phi$ with apex $z$ lie on circles $C(z,r)$ with $r > \lambda/2 \ge h$,
-and by the count in (AB2) there are at most $\frac43\sum_{r>h} d_r(z) \le
-4(D - R(h))$ of them. Multiply by $y_z$, sum, and divide by $n^2$.
-\end{proof}
-
-\section{The bisector length gap}\label{sec:J}
-
-The inequalities so far use only the number $\alpha$ of apexes of each
-pair. The next lemma uses where the apexes are.
-
-\paragraph{What the next lemma says.} Take a long pair $f = \{a,b\}$. Both
-endpoints lie in the thin annulus, so they are at nearly the same distance
-from the centroid, and the perpendicular bisector of $ab$ passes close to
-the centroid. A line through (or near) the centre of a ring crosses the
-ring in two short segments on opposite sides of the centre
-(Figure~\ref{fig:bisector}). The two apexes of $f$ are points of $P$, so
-they lie in the ring, on these two segments. Either both are on the same
-segment, and then they are close to each other, or they are on opposite
-segments, and then they are far apart. Medium distances are impossible.
-Since $\kappa$ is injective (Lemma~\ref{lem:kappa}), this gives: the
-number of long pairs with two apexes is at most the number of short pairs
-plus the number of very long pairs.
-
-\begin{figure}[t]
-\centering
-\includegraphics{figures/fig_bisector_gap.pdf}
-\caption{Lemma~\ref{lem:J} with $\lambda = 1.2$. The perpendicular
-bisector of a long pair $ab$ passes within $h_0 = \omega/(2\lambda)$ of the
-centroid, and meets the annulus in two segments (thick). The two apexes
-$z, z'$ of $ab$ are points of $P$, so they lie on these segments.
-(a)~On the same segment, $|zz'| \le \sigma_0$. (b)~On opposite segments,
-$|zz'| \ge \Lambda_0$.}
-\label{fig:bisector}
-\end{figure}
-
-\begin{lemma}[bisector length gap]\label{lem:J}
-Let $X \subset \R^2$ be finite, no three points collinear and no four
-concyclic, with $\sbar^2 \le |p|^2 \le 1$ for all $p \in X$, where
-$0 < \sbar < 1$, and let $\omega = 1 - \sbar^2$; define $\cD$, $\kappa$,
-$N$ and $x_2$ for $X$ as in Section~\ref{sec:setup}. Fix $\lambda > 0$ with
-$h_0 := \omega/(2\lambda) < \sbar$ and put
-\[
-  \sigma_0 = \sqrt{1 - h_0^2} - \sqrt{\sbar^2 - h_0^2}, \qquad
-  \Lambda_0 = 2\sqrt{\sbar^2 - h_0^2} .
-\]
-\begin{itemize}
-\item[(i)] If $f \in \cD$ and $|f| \ge \lambda$, then $|\kappa(f)| \le \sigma_0$
-  or $|\kappa(f)| \ge \Lambda_0$.
-\item[(ii)] $\#\{e : \lambda \le |e| < \Lambda_0\} \le \#\{e : |e| \le \sigma_0\}
-  + (N - x_2)$, where $e$ runs over unordered pairs.
-\end{itemize}
-\end{lemma}
-
-(No centroid condition is used; the lemma is applied to $X = P$.)
-
-\begin{proof}
-(i) For $f = \{a,b\}$, $\bis(f) = \{x : 2\langle x, b - a\rangle = |b|^2 -
-|a|^2\}$ lies at distance $h = \bigl||b|^2 - |a|^2\bigr|/(2|ab|) \le
-\omega/(2\lambda) = h_0 < \sbar$ from $0$. Write $\bis(f) = \{c + tu : t \in
-\R\}$ with $c$ the foot of the perpendicular from $0$ and $|u| = 1$, so
-$|c + tu|^2 = h^2 + t^2$. The two points $z = c + tu$, $z' = c + t'u$ of
-$\kappa(f)$ satisfy $\sbar^2 \le h^2 + t^2, h^2 + t'^2 \le 1$, so
-$\sqrt{\sbar^2 - h^2} \le |t|, |t'| \le \sqrt{1-h^2}$; in particular $t$ and
-$t'$ are nonzero. If $tt' > 0$, then $|zz'| = \bigl||t| - |t'|\bigr| \le
-\sigma(h) := \sqrt{1-h^2} - \sqrt{\sbar^2 - h^2}$. If $tt' < 0$, then
-$|zz'| = |t| + |t'| \ge \Lambda(h) := 2\sqrt{\sbar^2 - h^2}$. On $[0,\sbar)$,
-$\sigma'(h) = h\bigl(1/\sqrt{\sbar^2 - h^2} - 1/\sqrt{1 - h^2}\bigr) \ge 0$
-and $\Lambda$ is decreasing, so $\sigma(h) \le \sigma_0$ and
-$\Lambda(h) \ge \Lambda_0$.
-
-(ii) Let $F = \{f \in \cD : |f| \ge \lambda\}$. By (i) and
-Lemma~\ref{lem:kappa}, $|F| \le \#\{|e| \le \sigma_0\} + \#\{|e| \ge
-\Lambda_0\}$. Every pair with $|e| \ge \lambda$ that is not in $F$ is
-outside $\cD$, so $|F| \ge \#\{|e| \ge \lambda\} - (N - x_2)$. Subtracting
-gives (ii). (If $\Lambda_0 \le \lambda$, the left side of (ii) is $0$.)
-\end{proof}
-
-In the language of the profile, Lemma~\ref{lem:J} becomes a linear
-inequality:
-
-\begin{corollary}[row J]\label{cor:J}
-In the setting of Section~\ref{sec:annulus}, let $\lambda$ be as in
-Lemma~\ref{lem:J}, and let $g_2 < \Lambda_0$ and $g_\sigma \ge \sigma_0$ with
-$g_2 > \lambda$. Then $\cA(g_2) - \cA(\lambda) - \cA(g_\sigma) \le 2\qq$.
-\end{corollary}
-
-\begin{proof}
-$\{\lambda < |e| \le g_2\} \subseteq \{\lambda \le |e| < \Lambda_0\}$ and
-$\{|e| \le \sigma_0\} \subseteq \{|e| \le g_\sigma\}$. Apply
-Lemma~\ref{lem:J}(ii) and $N - x_2 \le nQ$ (Lemma~\ref{lem:apex}), multiply
-by $2/n^2$, and use $\#\{|e|\le\rho\} = n^2\cA(\rho)/2$.
-\end{proof}
-
-\begin{remark}
-Corollary~\ref{cor:J} adds information to the other families. A closely
-related system without it (the same families with $34$ thresholds and a
-slightly different set of (AB5)-type rows, built at $\delta = 1/44$ and at
-$\delta = 177/7832$) has exact rational feasible points, and these points
-violate Corollary~\ref{cor:J} by about $0.2827$ and $0.3045$ (exact
-rational evaluation). At $\delta = 1/40$ the system of
-Section~\ref{sec:cert} without Corollary~\ref{cor:J} is feasible in
-floating-point arithmetic.
-\end{remark}
-
-\section{The certificate}\label{sec:cert}
-
-This section turns the lemmas into a finite system of linear inequalities
-and explains how its infeasibility is certified.
-
-\paragraph{Certificates of infeasibility.} Suppose a system of linear
-inequalities $Av \le b$ (one inequality per row of the matrix $A$) has a
-solution $v$, and let $y \ge 0$ be a vector of nonnegative multipliers, one
-per row. Multiplying row $i$ by $y_i$ and adding gives
-$(y^{\mathsf T}A)\,v \le y^{\mathsf T} b$. So if we find $y \ge 0$ for
-which this combined inequality fails for every possible $v$, the system has
-no solution. In the example of Figure~\ref{fig:farkas} the combined
-inequality is $0 \le -1$. In our system the unknowns are also known to lie
-in a box (each unknown between known bounds), and it is enough that the
-combined inequality fails for every $v$ in the box. This is easy to check:
-the minimum of a linear function over a box is attained coordinatewise.
-Farkas' lemma says that a certificate exists whenever a system has no
-solution, but the proof below does not use Farkas' lemma: it only uses the
-certificate, and the easy argument above.
-
-\paragraph{Why a grid and why cases.} The profile functions $\cA$ and
-$\cR$ have infinitely many values, but the inequalities only need their
-values at the finitely many radii of a grid $G$; the monotonicity facts
-(F1) connect neighbouring grid points. Most inequalities are linear in
-these values. The exception is (AB5), where the unknown $\ybar$ multiplies
-the unknowns $\dd - \cR(\lambda)$ and $\dd - \cR(h)$. Fixing $\ybar$ to a
-short interval and replacing it by the right endpoint of that interval
-makes (AB5) linear, and (AB0) becomes two linear inequalities that put the
-right side of (AB0) into the interval. So the proof splits the possible
-values of $\ybar$ into $60$ intervals and gives a separate certificate for
-each.
-
-\paragraph{Grid.} Let $G$ be the set of rationals $b/2^j \ge 1/125$
-($j \ge 0$), where $b$ runs over the $160$ numbers
-$2\cdot 2^{-k/160}$ ($0 \le k < 160$) rounded to six decimals, the number
-$\lceil\sqrt3\cdot 10^6\rceil/10^6$, and $2$. Then $|G| = 1283$.
-
-\paragraph{Variables and box.} The unknowns are $\dd$, $\eps$, $\cR(g)$ and
-$\cA(g)$ for $g \in G$, and the band quantities $W_j, U_j, V_j$ of
-Section~\ref{sec:AB} for $32$ thresholds $\lambda$ (below). The true values
-satisfy the box: (F3), $\cR(g) \in [0, 1/3 + \delta]$, $\cA(g) \in [0,1]$,
-$W_j \in [0,2]$ and $U_j, V_j \in [0,4]$ (since $|T| = \sum_\Phi\alpha \le
-2n^2$, $U_j \le 2\omega W_j$ and $V_j \le \omega W_j$).
-
-\paragraph{Rows.} All rows are linear inequalities in these unknowns whose
-coefficients are explicit rationals; each instance carries its parameters, and every side condition is checked in exact arithmetic. (Each row is stored with a \emph{tag} that names its family and its parameters, for example the radii $\rho$ and $r'$ of Lemma~\ref{lem:P}. Its \emph{side conditions} are the hypotheses of the lemma for these parameters, such as $C((\rho/2, r'], \rho)$. The \emph{chord table} is the list of the statements $C(I, \tau)$ that the box covers of Lemma~\ref{lem:Cbox} prove.)
 \begin{enumerate}
-\item (F1), (F2) on $G$: monotonicity of $\cR$, $\cA$ and $\cX = 3\cR -
-  \cA$ between consecutive grid points, $\cX \ge 0$, $\cX \le \qq$,
-  $\cR \le \dd$, $\cR(2) = \dd$, $\cA(2) = 1 - \eps$.
-\item Lemma~\ref{lem:P} (a)--(c) for each $\rho \in G$ for which a grid
-  point $r' > \rho/2$ with $C((\rho/2, r'], \rho)$ is certified by
-  Lemma~\ref{lem:Cbox} ($579$ values of $\rho$; $r'$ is read from the
-  certifier's chord table, and $r' = 2$ when the whole range is
-  certified); (b) and (c) only when $\rho/2 \in G$.
-\item Lemma~\ref{lem:Apex} for every $\lambda \in G$ with
-  $4\omega \le \lambda^2 < 4$, $w$ the largest grid point with $w^2 \le
-  \mathrm{lo}(\lambda)$ (rounded down) and $h$ the smallest grid point with
-  $h^2 \ge \mathrm{hi}(\lambda)$ (rounded up), when $C((w,2],\lambda)$ is
-  certified.
-\item Lemma~\ref{lem:K} on the grid points up to $\rho_e$ (rounded down),
-  and the lower and upper Riemann sums of Lemma~\ref{lem:M} on $G$.
+\item[(C1)] \emph{Cosines.} For each feasible $k$: either $x_k^+=1$, or
+$i\ge1$ and $\varphi(u,t,g_k)\le x_k^+$ for all $u\in\{g_j,g_{j+1}\}$ and
+$t\in\{i,i+1\}$. And either $x_k^-=-1$, or $i\ge1$ and for both
+$(r;r_0,r_1)=(g_j;i,i+1)$ and $(r;r_0,r_1)=(i;g_j,g_{j+1})$ we have
+\[
+  \varphi(r,r_0,g_{k+1})\ge x_k^-,\qquad\varphi(r,r_1,g_{k+1})\ge x_k^-,
+\]
+and $r^2(x_k^-)^2\le r^2-g_{k+1}^2$ in case $r_0\le r\,x_k^-\le r_1$.
+\item[(C2)] \emph{Offsets.} For each feasible $k$: either $m_k^+=100$, or
+$i\ge1$ and
+\[
+  \max\bigl(g_{j+1}^2-g_k^2,\;g_{k+1}^2-g_j^2\bigr)
+  <2i\cdot\tfrac9{10}(m_k^++1).
+\]
+And either $m_k^-=0$, or $i\ge1$ and
+\[
+  4t^2\bigl(\tfrac9{10}m_k^-\bigr)^2\le2(u^2+v^2)t^2-t^4-(u^2-v^2)^2
+\]
+for all $u\in\{g_j,g_{j+1}\}$, $v\in\{g_k,g_{k+1}\}$, $t\in\{i,i+1\}$.
+\item[(C3)] \emph{Bases.} For all feasible $k,l$ and each $\sigma$, with
+$s=s_{kl}^\sigma$: $s=179$, or $g_{k+1}+g_{l+1}<s+1$, or $2(i+1)<s+1$, or
+\begin{equation}\label{eq:corners}
+  xx'+\sigma\sqrt{(1-x^2)(1-x'^2)}>1-\frac{(s+1)^2}{2(i+1)^2}
+\end{equation}
+for all $x\in\{x_k^-,x_k^+\}$ and $x'\in\{x_l^-,x_l^+\}$. In the last case,
+if $\sigma=-1$, we also require $x_k^-+x_l^->0$ or $x_k^++x_l^+<0$.
+\item[(C4)] \emph{Budgets.} For $d=0,1,2,3$ and all
+$u\in\{g_j,g_{j+1}\}$, $t\in\{i,i+1\}$,
+\[
+  M_j(u,t,d)+y_{100}\,d(3-d)+\beta_d\le1 .
+\]
+\item[(C5)] \emph{Prices.} Put
+$\hat a_k=W_{jk}(i)+A_{jk}(i)+y_{m_k^+}-y_{m_k^-}$ and
+$\hat b_{kl}^\sigma=W_{kl}(s_{kl}^\sigma)$. Then $0\le\beta_0$, and for all
+feasible $k,l,m$ and all $\sigma,\tau\in\{1,-1\}$
+\begin{align*}
+  \hat a_k&\le\beta_1,\\
+  \hat a_k+\hat a_l-\hat b_{kl}^\sigma&\le\beta_2,\\
+  \hat a_k+\hat a_l+\hat a_m
+   -\hat b_{kl}^\sigma-\hat b_{km}^\tau-\hat b_{lm}^{\sigma\tau}&\le\beta_3 .
+\end{align*}
 \end{enumerate}
-These are $9577$ rows. Then:
-\begin{enumerate}\setcounter{enumi}{4}
-\item Lemma~\ref{lem:AB}, (AB1)--(AB4), for $32$ thresholds
-  $\lambda \in G \cap [1, 2\sbar + 1/20)$, each with $C((0,2],\lambda)$
-  certified, chosen greedily upward from $1$ with consecutive thresholds at
-  least $1/50$ apart; band edges $e_0 =$ the largest grid point
-  $\le \lambda/2$ and $e_k =$ the largest grid point
-  $\le \min(e_0 + k/50, 2)$, ending at $2$; and
-  $t \in \{(1/50)(5/4)^k : 0 \le k < 25\}$, a row of (AB3) or (AB4) being
-  used only when its coefficient of $W_j$ is positive. These are $15182$
-  rows. (The certificate file also lists $64$ rows of a weaker form of
-  (AB5) with weight zero.)
-\item Corollary~\ref{cor:J} for every $\lambda \in G$ with $h_0 < \sbar$:
-  $g_2$ is the largest grid point below a rational lower bound of
-  $\Lambda_0$, $g_\sigma$ the smallest grid point at or above a rational
-  upper bound of $\sigma_0$, and $g_2 > \lambda$. These are $515$ rows.
-\end{enumerate}
 
-\paragraph{Case split.} $\ybar \in [0,\omega]$. Split $[0,\omega]$ into the
-$60$ intervals $[Y_k, Y_{k+1}] = \omega\,[k/60, (k+1)/60]$. In case $k$
-($\ybar \in [Y_k, Y_{k+1}]$) add, for each threshold $\lambda$ with
-$h = $ the largest grid point $\le \lambda/2$,
-\[
-  \textstyle\sum_j U_j \le 12\,Y_{k+1}(\dd - \cR(\lambda)), \qquad
-  \sum_j V_j \le 4\,Y_{k+1}(\dd - \cR(h)),
-\]
-which follow from (AB5) and $\dd - \cR \ge 0$, and the two rows
-\[
-  Y_k \le \omega - 4\qq + 2\,\mathrm{Up}, \qquad
-  \omega - 4\qq + 2\,\mathrm{Lo} \le Y_{k+1},
-\]
-where $\mathrm{Up}$ and $\mathrm{Lo}$ are the upper and lower Riemann sums
-of $\int_0^2\rho\cX$ on $G$ ($\mathrm{Up}$ includes the cell $[0,\min G]$
-with the value $\cX(\min G)$, $\mathrm{Lo}$ omits it); they follow from
-(AB0) because $\cX$ is nondecreasing and nonnegative. The variable $\ybar$
-itself does not occur.
+\begin{proposition}[finite check]\label{prop:finite}
+For the price table in \texttt{shell-bound-refined.json}, the conditions
+on a price table in Section~\ref{sec:prices} hold, and for each of the $11\cdot180=1980$ pairs $(j,i)$ there are numbers
+$x_k^\pm,m_k^\pm,s_{kl}^\sigma,\beta_d$ that satisfy \textup{(C1)--(C5)}.
+\end{proposition}
 
-\paragraph{The certificate step.} Write the rows of case $k$ as $Av \le b$,
-where $v$ is the vector of true values. For each $k$ the certificate gives
-nonnegative rational multipliers $y$ with
-\[
-  \min_{v \in \text{box}}\; (y^{\mathsf T}A)\,v - y^{\mathsf T}b \;>\; 0 .
-\]
-The minimum of a linear function over a box is computed coordinatewise, in
-exact arithmetic. But the true $v$ lies in the box and satisfies $Av \le b$,
-so $(y^{\mathsf T}A)v \le y^{\mathsf T}b$: a contradiction. We call the
-left side the \emph{gap} of case $k$. Each case uses $68$ to $130$
-instances of Corollary~\ref{cor:J}, and the $60$ cases use $125126$
-multiplier rows in all. Figure~\ref{fig:certificate} shows the gap of
-every case. The smallest gap is in case $30$
-($\ybar \in [0.1502, 0.1552]$):
-\[
-  \frac{42734354885632410509310622714769366500859}
-       {13107200000000000000000000000000000000000000000}
-  \;\approx\; 3.2604\cdot 10^{-6}.
-\]
-Since every case is contradictory and $\ybar$ lies in one of them, the
-assumption $D \le (1/3+1/40)n$ with $n \ge 10^4$ is false. This proves
-Theorem~\ref{thm:main}. \qed
+This is a statement about finitely many explicit rational numbers (the
+square root in \eqref{eq:corners} is removed by comparing signs and
+squares). It is proved by computer; see Section~\ref{sec:verify}. The rest
+of this section is a proof on paper that Proposition~\ref{prop:finite}
+implies Proposition~\ref{prop:local}.
 
-\begin{figure}[t]
+\subsection{From the finite statement to the local bound}
+
+Let $(z,t)$ be a shell with $j(z)=j$ and $i(t)=i$, and let $a\in P_t(z)$ be
+in ring $k$. Put $u=|z|$ and $v=|a|$. So
+\[
+  u\in[g_j,g_{j+1}],\qquad t\in[i,i+1],\ t>0,\qquad v\in[g_k,g_{k+1}],
+\]
+and $k$ is feasible. Let $x=\varphi(u,t,v)\in[-1,1]$ be the cosine of the
+angle between $zo$ and $za$.
+
+\begin{lemma}\label{lem:cos}
+Condition \textup{(C1)} implies $x_k^-\le x\le x_k^+$.
+\end{lemma}
+
+\begin{proof}
+\emph{Upper bound.} Let $x_k^+<1$ and write $X=x_k^+$. The function
+$G(u,t)=u^2+t^2-g_k^2-2utX$ is a convex quadratic polynomial in $u$ for
+fixed $t$, and in $t$ for fixed $u$. So its maximum over the rectangle
+$[g_j,g_{j+1}]\times[i,i+1]$ is attained at a corner, where (C1) says
+$G\le0$. So $G(u,t)\le0$, and since $v\ge g_k$ we get
+$\varphi(u,t,v)\le\varphi(u,t,g_k)\le X$.
+
+\emph{Lower bound.} Let $x_k^->-1$ and write $X=x_k^-$ and
+$F(u,t)=u^2+t^2-2utX$. Since $v\le g_{k+1}$, it is enough to show
+$F(u,t)\ge g_{k+1}^2$ on the rectangle. First consider the edge
+$u=g_j$. As a function of $t$, $F$ is a quadratic polynomial with leading
+coefficient $1$ and vertex $t=g_jX$, where its value is $g_j^2(1-X^2)$. Its
+minimum over $[i,i+1]$ is attained at an end or, if the vertex is in the
+interval, at the vertex. In all cases (C1) gives $F\ge g_{k+1}^2$. In the
+same way $F\ge g_{k+1}^2$ on the edge $t=i$. Now let $(u,t)$ be any point of
+the rectangle. Multiply it by the largest $\lambda\le1$ for which
+$\lambda u=g_j$ or $\lambda t=i$. Then $(\lambda u,\lambda t)$ is on one of
+the two edges, and
+$F(u,t)=\lambda^{-2}F(\lambda u,\lambda t)\ge g_{k+1}^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:armbound}
+Condition \textup{(C2)} implies $\arm(z,a)\le\hat a_k$.
+\end{lemma}
+
+\begin{proof}
+By definition $w(z,a)=W_{jk}(i)$ and $f(z,a)=A_{jk}(i)$. We show
+$y(h(z,a))\le y_{m_k^+}$ and $y(\ell(z,a))\ge y_{m_k^-}$. The first
+inequality holds if $m_k^+=100$. Otherwise Lemma~\ref{lem:offsets} and
+$t\ge i\ge1$ give
+\[
+  h(z,a)=\frac{|u^2-v^2|}{2t}
+  \le\frac{\max(g_{j+1}^2-g_k^2,\,g_{k+1}^2-g_j^2)}{2i}
+  <\tfrac9{10}(m_k^++1),
+\]
+so $h(z,a)$ is in step $m_k^+$ of $y$ or in an earlier one. The second
+inequality holds if $m_k^-=0$. Otherwise consider
+\[
+  2(u^2+v^2)t^2-t^4-(u^2-v^2)^2-4t^2\bigl(\tfrac9{10}m_k^-\bigr)^2 .
+\]
+In each of the variables $u^2$, $v^2$, $t^2$ separately this is a quadratic
+polynomial with leading coefficient $-1$, so it is concave, and its
+minimum over the box is attained at a corner. By (C2) it is nonnegative at
+the corners. So it is nonnegative at $(u,v,t)$, and Lemma~\ref{lem:offsets}
+gives $\ell(z,a)\ge\frac9{10}m_k^-$.
+\end{proof}
+
+For each point of the shell choose a side of the line $zo$ that contains
+it; for a point on the line, choose any one of the two.
+
+\begin{lemma}\label{lem:base}
+Let $a,b\in P_t(z)$ be distinct points in the rings $k,l$, and let
+$\sigma=1$ if they have the same side and $\sigma=-1$ otherwise. Conditions
+\textup{(C1)} and \textup{(C3)} imply $w(a,b)\ge\hat b_{kl}^\sigma$.
+\end{lemma}
+
+\begin{proof}
+Let $s=s_{kl}^\sigma$. The weight $W_{kl}$ is nonincreasing, so it is
+enough to show that the index $i(|ab|)$ is at most $s$. This holds if
+$s=179$. Otherwise it is enough to show $|ab|<s+1$. This follows from
+$|ab|\le|a|+|b|\le g_{k+1}+g_{l+1}$ in the second case of (C3), and from
+$|ab|\le2t\le2(i+1)$ in the third case. In the last case let
+$\theta,\theta'\in[0,\pi]$ be the angles between $zo$ and the arms $za$,
+$zb$. The angle between the two arms has the cosine
+$\cos(\theta-\sigma\theta')$, so
+\begin{equation}\label{eq:chord}
+  |ab|^2=2t^2\bigl(1-\cos(\theta-\sigma\theta')\bigr).
+\end{equation}
+By Lemma~\ref{lem:cos}, $\theta$ is in the interval
+$[\arccos x_k^+,\arccos x_k^-]$ and $\theta'$ is in
+$[\arccos x_l^+,\arccos x_l^-]$. The left side of \eqref{eq:corners} is the
+value of $\cos(\theta-\sigma\theta')$ at a corner of this rectangle. We
+claim that $\cos(\theta-\sigma\theta')$ has its minimum over the rectangle at
+a corner.
+
+For $\sigma=1$, the function $|\theta-\theta'|$ is convex, so it has its
+maximum at a corner. Its values are in $[0,\pi]$, where the cosine is
+decreasing.
+
+For $\sigma=-1$, the sum $\theta+\theta'$ takes its smallest value at the
+corner $(x_k^+,x_l^+)$ and its largest value at $(x_k^-,x_l^-)$. For angles in
+$[0,\pi]$, $\theta+\theta'<\pi$ if $\cos\theta+\cos\theta'>0$, and
+$\theta+\theta'>\pi$ if $\cos\theta+\cos\theta'<0$. So the extra condition
+in (C3) says that the whole interval of values of $\theta+\theta'$ is on
+one side of $\pi$. On $[0,\pi]$ and on $[\pi,2\pi]$ the cosine is monotone,
+so its minimum over the interval is attained at an end.
+
+With the claim, \eqref{eq:corners} gives
+$1-\cos(\theta-\sigma\theta')<(s+1)^2/(2(i+1)^2)$. Since $t\le i+1$,
+\eqref{eq:chord} gives $|ab|<s+1$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:local}, given
+Proposition~\ref{prop:finite}]
+Let $d=d_t(z)$. The function $M_j(u,t,d)$ is a polynomial of degree one in $u^2$ and
+$t^2$, without a product term, so its maximum over the rectangle
+$[g_j,g_{j+1}]\times[i,i+1]$ is attained at a corner. By (C4),
+\[
+  M_j(|z|,t,d)+y_{100}\,d(3-d)\le1-\beta_d .
+\]
+So by \eqref{eq:price} it is enough to show that
+\[
+  \sum_{a\in P_t(z)}\arm(z,a)-\sum_{\{a,b\}\subset P_t(z)}w(a,b)\le\beta_d .
+\]
+We bound the arms by Lemma~\ref{lem:armbound} and the bases by
+Lemma~\ref{lem:base}, and use (C5). For $d=0$ both sums are empty and
+$0\le\beta_0$. For $d=1$ and $d=2$ the first and the second inequality of
+(C5) give the bound. For
+$d=3$ let the points be in the rings $k,l,m$, and let $\sigma,\tau$ be
+the signs of the bases between the first and second, and the first and third
+point. There are only two sides, so the second and third point are on the
+same side if $\sigma=\tau$ and on opposite sides if $\sigma\ne\tau$. So the
+sign of the third base is $\sigma\tau$, as in (C5).
+\end{proof}
+
+\section{The sum over all shells}\label{sec:sum}
+
+For the ring $j$ put
+\begin{equation}\label{eq:cost}
+  K_j=T(n-1)+2\mu-\eta_j\Bigl(1-\frac{g_j^2}{90^2}\Bigr)
+  +\nu_j\bigl((1+q)(n-1)-3D\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:sum}
+$\displaystyle\sum_{z\in P}K_{j(z)}\le\sum_{z\in P}\sum_{t\in R}
+M_{j(z)}\bigl(|z|,t,d_t(z)\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Fix $z$, and write $j=j(z)$, $d_t=d_t(z)$, $x=|z|^2/90^2$ and
+$S'=S/90^2$. Since $\rho=90$, \eqref{eq:rho} and \eqref{eq:deficit} say
+\[
+  \sum_{t}3\,\frac{t^2}{90^2}=n+S',\qquad
+  \sum_{t}(3-d_t)\frac{t^2}{90^2}=n(1-x).
+\]
+Adding the two gives
+$\sum_t(6-d_t)\frac{t^2}{90^2}=n+S'+n(1-x)$. With \eqref{eq:Q}, the four
+terms of \eqref{eq:moment} have the sums
+\begin{align*}
+  &T(n-1),\\
+  &\mu\bigl(n+S'+n(1-x)-2(n-1)\bigr)=2\mu+\mu(S'-nx),\\
+  &\eta_j\bigl((n-1)(1-x)-n(1-x)\bigr)=-\eta_j(1-x),\\
+  &\nu_j\bigl(q(n-1)-Q\bigr)=\nu_j\bigl((1+q)(n-1)-3D\bigr).
+\end{align*}
+Since $x\ge g_j^2/90^2$ and $\eta_j\ge0$, the third sum is at least
+$-\eta_j(1-g_j^2/90^2)$. So
+\[
+  \sum_{t\in R}M_j(|z|,t,d_t)\ge K_j+\mu\Bigl(S'-\frac{n|z|^2}{90^2}\Bigr).
+\]
+The last term depends on $z$, but its sum over $z\in P$ is
+$\mu(nS'-nS')=0$.
+\end{proof}
+
+The sum of the term with $\nu_j$ is an identity, so the sign of $\nu_j$ does not matter here;
+$\nu_9$ and $\nu_{10}$ are negative. We only need that $1+3\nu_j>0$.
+
+\begin{table}[t]
 \centering
-\includegraphics{figures/fig_certificate.pdf}
-\caption{The $60$ cases of the certificate. Top: the gap of each case
-(log scale), that is, the amount by which the weighted sum of the
-inequalities fails; every gap is positive. The middle cases, near
-$\ybar \approx 0.15$, are the tightest. Bottom: the number of inequalities
-that the certificate of each case combines.}
-\label{fig:certificate}
-\end{figure}
+\small
+\begin{tabular}{rcrrrr}
+\toprule
+$j$ & ring & $10^8\eta_j$ & $10^8\nu_j$
+ & $10^{10}\bigl(\lambda_j-\frac{41}{108}\bigr)$ & $b_j\le$\\
+\midrule
+$0$ & $[60,63]$ & $0$ & $17977844$ & $2.41$ & $0.2963$\\
+$1$ & $[63,66]$ & $0$ & $19187680$ & $2.35$ & $0.2983$\\
+$2$ & $[66,69]$ & $0$ & $21232616$ & $2.26$ & $0.3013$\\
+$3$ & $[69,72]$ & $0$ & $22871219$ & $2.20$ & $0.3036$\\
+$4$ & $[72,75]$ & $6501757$ & $7190702$ & $3.05$ & $0.2934$\\
+$5$ & $[75,78]$ & $7181509$ & $6679562$ & $3.09$ & $0.2911$\\
+$6$ & $[78,81]$ & $8415691$ & $6021686$ & $3.14$ & $0.2888$\\
+$7$ & $[81,84]$ & $9771204$ & $4449156$ & $3.27$ & $0.2829$\\
+$8$ & $[84,87]$ & $11165953$ & $1262730$ & $3.57$ & $0.2700$\\
+$9$ & $[87,89]$ & $11570313$ & $-437607$ & $3.75$ & $0.2574$\\
+$10$ & $[89,90]$ & $15630693$ & $-1270527$ & $3.85$ & $0.2499$\\
+\bottomrule
+\end{tabular}
+\caption{The constants of the eleven rings. The slope $\lambda_j$ and the
+loss $b_j$ are defined in \eqref{eq:lambda}. The fifth column is rounded;
+the last column is rounded up.}
+\label{tab:cells}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose that \eqref{eq:assume} holds. By Lemma~\ref{lem:sum},
+Proposition~\ref{prop:local} and Proposition~\ref{prop:total},
+\[
+  \sum_{z\in P}K_{j(z)}\le\sum_{z\in P}\sum_{t\in R}\bigl(1-\ch(z,t)\bigr)
+  \le nD .
+\]
+So there is a point $z\in P$ with $K_{j(z)}\le D$. Let $j=j(z)$. We solve
+$K_j\le D$ for $D$. Since $1+3\nu_j>0$, we get
+\begin{equation}\label{eq:lambda}
+  D\ge\lambda_jn-b_j,\qquad
+  \lambda_j=\frac{T+(1+q)\nu_j}{1+3\nu_j},\qquad
+  b_j=\lambda_j-\frac{2\mu-\eta_j(1-g_j^2/90^2)}{1+3\nu_j}.
+\end{equation}
+Here $1+q=\frac{41}{36}=3\cdot\frac{41}{108}$ and
+$T-\frac{41}{108}=\frac1{27\cdot10^8}$, so
+\[
+  \lambda_j-\frac{41}{108}=\frac1{27\cdot10^8\,(1+3\nu_j)}>0 .
+\]
+Table~\ref{tab:cells} shows that $b_j<\frac{61}{200}$ for every $j$. Hence
+\[
+  D>\frac{41}{108}n-\frac{61}{200},
+  \qquad\text{that is,}\qquad 41n-108D<32.94 .
+\]
+The left side is an integer, so $41n-108D\le32$, and
+$D\ge\frac{41}{108}n-\frac8{27}>\frac{41}{108}n-\frac3{10}$. This
+contradicts \eqref{eq:assume}.
+
+So $D>\frac{41}{108}n-\frac3{10}$ for every set $P$ of $n\ge2$ points in
+general position. Then $41n-108D<32.4$, and $41n-108D\le32$ because the left
+side is an integer.
+\end{proof}
 
 \section{Verification}\label{sec:verify}
 
-\paragraph{Exact verifier.} The multipliers were found by a floating-point
-linear-programming solver and then rounded to rationals; the solver plays no
-part in the proof. A separate verifier, written with the Python standard
-library only and not importing the program that found the multipliers,
-rebuilds every row from its tag, re-checks every side condition (grid
-membership of each parameter, the chord covers of Lemma~\ref{lem:Cbox}, the
-square-root bounds in Lemma~\ref{lem:Apex} and Corollary~\ref{cor:J}, the
-cut of Lemma~\ref{lem:K}, the band edges and the case bounds), and
-evaluates the box minimum in exact rational arithmetic for each of the $60$
-cases. In two independent audits the check rejected mutated row tags and a
-case with the rows of Corollary~\ref{cor:J} removed.
+\paragraph{How the table was found.} The price table was found by linear
+programming, in rounds: solve for a table, look for shells that violate the
+local bound, add their inequalities, and repeat. The result was rounded to
+integers. This search plays no part in the proof. Only the final integers
+matter.
 
-\paragraph{Lean.} The whole proof is formalized in Lean~4 with Mathlib. Each
-row family is a Lean lemma about an arbitrary configuration in general
-position under rational side conditions; a computable row builder maps a
-tag to a rational row, checks the side conditions, and is proved sound. For
-each of the $60$ cases a single theorem checks the weighted combination by
-kernel reduction (\texttt{decide +kernel}), with the multipliers rounded
-to integers at scale $2^{200}$. The final statement,
-\texttt{Esgk.numDistances\_gt\_one\_third\_add\_kappa\_image\_gap}, says
-that for an injective configuration of $n \ge 10000$ points in general
-position, $(1/3 + 1/40)\,n < D$. Its axiom closure consists of the three standard
-axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound};
-the proof uses no \texttt{sorry} and no \texttt{native\_decide}.
+\paragraph{Exact programs.} Two programs, written with the Python standard
+library only and using only integer and rational arithmetic, check the local
+bound for all $1980$ pairs $(j,i)$. The first one,
+\texttt{check\_paper\_conditions.py}, checks Proposition~\ref{prop:finite}
+as it is printed here. It takes the numbers $x_k^\pm$, $m_k^\pm$ and
+$s_{kl}^\sigma$ from a helper program, \texttt{shell\_witness.py}, uses the
+largest budgets that (C4) allows, rounded down to multiples of $10^{-8}$,
+and evaluates every condition (C1)--(C5). It also checks the conditions on
+the price table, and that $1+3\nu_j>0$, $\lambda_j>\frac{41}{108}$ and
+$b_j<\frac{61}{200}$ for all $j$. The second one,
+\texttt{audit\_shell\_bound.py}, takes only the file \texttt{shell-bound-refined.json} as input, does not
+use the numbers of the first program, and computes its own bounds for the angles, offsets and base lengths. It treats
+the points of a shell as an unordered set. A choice consists of a pair
+$(j,i)$ and an unordered selection, with repetition, of a ring and a side of
+$zo$ for each point. The program evaluates $3\,458\,886$ choices: $1980$ empty shells, and $36\,052$, $391\,270$ and
+$3\,029\,584$ choices with one, two and three points. With the bounds that it computes, the smallest
+differences between the two sides of the local bound are about $2.8\cdot10^{-7}$, $5.7\cdot10^{-2}$, $1.6\cdot10^{-7}$ and
+$1.4\cdot10^{-7}$ for $0,1,2,3$ points.
 
-\paragraph{Availability.} The certificate, the exact verifier and the Lean
-sources are archived at Zenodo under the DOI
+\paragraph{Lean.} The whole proof, not only the finite check, is formalized
+in Lean~4 with Mathlib. The final statements are
+\begin{center}\small
+\texttt{Esgk.distinctDistances\_refined\_shell\_integer}\quad and\quad
+\texttt{Esgk.distinctDistances\_refined\_shell\_bounds}.
+\end{center}
+The first one says that $41n\le108D+32$ for every finite set of $n\ge2$ points in general
+position. The second one contains $D>\frac{41}{108}n-\frac3{10}$
+and the bound $D>\frac38n$ for $n>64$. The Lean counterpart of
+Proposition~\ref{prop:finite} is the theorem
+\texttt{Esgk.ShellBalance.shellWeights\_valid}; it states the same checks in
+a slightly different integer form. Lean's kernel evaluates the
+conditions for each of the $1980$ pairs $(j,i)$
+(\texttt{decide +kernel}). The numbers $x_k^\pm$ are stored there as
+integers $10^{15}(1+x_k^\pm)$. The proof uses no \texttt{sorry} and no
+\texttt{native\_decide}, and Lean reports that the final statements depend only on
+the three standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. Table~\ref{tab:lean} lists the Lean files for the steps
+of the proof.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{ll}
+\toprule
+Step & Lean file\\
+\midrule
+Lemma~\ref{lem:kappa} & \texttt{BisectorWitnessInjective}\\
+Lemma~\ref{lem:rho} & \texttt{ThinAnnulus}\\
+Lemmas~\ref{lem:endpoint}, \ref{lem:diam}, Proposition~\ref{prop:annulus}
+ & \texttt{ShellDiameter}\\
+Lemma~\ref{lem:offsets}, equation~\eqref{eq:match}
+ & \texttt{ShellMatch}, \texttt{ShellOffsets}\\
+Proposition~\ref{prop:total}
+ & \texttt{ShellBalance}, \texttt{ShellCharge}, \texttt{ShellGlobal}\\
+Lemma~\ref{lem:cos} & \texttt{ShellCosine}, \texttt{ShellCosCheck}\\
+Lemma~\ref{lem:armbound} & \texttt{ShellOffsets}, \texttt{ShellOffsetCheck}\\
+Lemma~\ref{lem:base}
+ & \texttt{ShellPlane}, \texttt{ShellChord}, \texttt{ShellChordCheck}\\
+Proposition~\ref{prop:finite}
+ & \texttt{ShellCheck}, \texttt{ShellData}, \texttt{ShellCertificate},\\
+ & \texttt{ShellCases0}, \dots, \texttt{ShellCases10}\\
+Proposition~\ref{prop:local}
+ & \texttt{ShellMomentCheck}, \texttt{ShellCost}, \texttt{ShellLocal}\\
+Lemma~\ref{lem:sum} & \texttt{ShellMoments}\\
+Theorem~\ref{thm:main}
+ & \texttt{ShellFinish}, \texttt{ShellBound}, \texttt{ShellConstantGain}\\
+\bottomrule
+\end{tabular}
+\caption{The steps of the proof and the Lean files that contain them.}
+\label{tab:lean}
+\end{table}
+
+\paragraph{Availability.} The table, the programs and the Lean sources
+are archived at Zenodo under the DOI
 \href{https://doi.org/10.5281/zenodo.23680960}{10.5281/zenodo.23680960}.
 They are also at
+\begin{center}\small
 \url{https://github.com/mysticflounder/distinct-distances-general-position}.
+\end{center}
+The SHA-256 checksum of \texttt{shell-bound-refined.json} is
+\begin{center}\small
+\texttt{37329ae42ae3a5d963dc994c9e54ff49c3c2dce823d85d17befdd120c51c6959}.
+\end{center}
 
 \section{Remarks}\label{sec:remarks}
 
-\paragraph{Limits of the method.} With the same row families, the
-floating-point linear program has feasible points at $\delta = 1/39$ for
-$\ybar \in \{0.128, 0.154, 0.180, 0.205\}$. This indicates (floating point
-only; EMPIRICALLY VERIFIED in that sense) that these rows alone do not give
-$\delta = 1/39$ by this kind of certificate. Figure~\ref{fig:profile} shows
-the feasible point at $\ybar = 0.154$: it is one profile that these inequalities do not exclude at $\delta = 1/39$ (the one that the solver returned; others can exist). Its pair distances concentrate in three narrow
-ranges. At $\ybar = 0.154$, three further families of inequalities
-(Bochner positivity of the distance measure, a lower bound for short pairs
-from the area of the annulus, and a three-point covering inequality) each
-cut the feasible point found but leave the linear program feasible.
-HEURISTIC: a larger constant needs a further inequality of the kind of
-Lemma~\ref{lem:J}.
-
-\begin{figure}[t]
-\centering
-\includegraphics{figures/fig_profile.pdf}
-\caption{A solution of the linear system at $\delta = 1/39$ and $\ybar = 0.154$, found by a floating-point solver; in floating point, the inequalities of this paper do not exclude it. (a)~The profile
-functions $\cA$, $3\cR$ and $\cX = 3\cR - \cA$. (b)~The distribution of
-the pair distances, as the increase of $\cA$ over bins. It is not known to come from any point set.}
-\label{fig:profile}
-\end{figure}
+\paragraph{Where $41/108$ comes from.} The constant is tied to the inner
+radius of the annulus. If $D\approx cn$, then $Q\approx(3c-1)n$, and the
+argument of Proposition~\ref{prop:annulus} gives
+$|z|^2\ge(1-4(3c-1))\rho^2$ up to lower-order terms. This lower bound is
+$s^2\rho^2$ for $c=(5-s^2)/12$, and $s=\frac23$ gives $c=\frac{41}{108}$.
+A smaller $s$ allows a larger $c$, but then the local bound must hold in a
+wider annulus. I do not know the best constant that this method can give.
 
 \paragraph{Pinned distances.} Theorem~\ref{thm:main} bounds the total
 number of distances. It gives no bound for the number $t(p)$ of distances
-from a single point, and the questions of Erd\H{o}s and Pach whether
-$\max_p t(p) \ge (1/3+\eps)n$ or $\sum_p t(p) \ge (1/3+\eps)n^2$ for sets
-in general position \cite[Problem~2]{EP90}; I am not aware of an answer
-to either. The second question is tied to the number $x_2$ of pairs with
-two apexes. Let $c_k$ be the number of pairs $(p,r)$, $r > 0$, with
-$d_r(p) = k$. As in the proof of Lemma~\ref{lem:apex},
-$2x_0 + x_1 = \sum_{\{a,b\}}(2 - \alpha) =
-\sum_{p,r}(d - \binom d2)_{d = d_r(p)} = c_1 + c_2$, and
-$\sum_p (3t(p) - (n-1)) = \sum_{p,r:\, d_r(p) \ge 1}(3 - d_r(p)) =
-2c_1 + c_2$. Since $x_0 + x_1 \le 2x_0 + x_1 \le 2(x_0 + x_1)$ and
-$c_1 + c_2 \le 2c_1 + c_2 \le 2(c_1 + c_2)$, the quantities $N - x_2$ and
-$\sum_p (3t(p) - (n-1))$ are within a factor $4$ of each other. So a bound
-$x_2 \le (1-c)N$ with $c > 0$ gives a positive answer to the second
-question, and a positive answer gives such a bound. Erd\H{o}s and Purdy
-\cite[p.~313]{EPu76} remark that, for sets in general position, they cannot even
-show that the number of isosceles triangles is $o(n^2)$. The proof above
-uses the common set $R$ of distances through \eqref{eq:Q} and does not
-bound $x_2$.
+from a single point. Erd\H{o}s and Pach asked whether
+$\max_pt(p)\ge(\frac13+\eps)n$ or $\sum_pt(p)\ge(\frac13+\eps)n^2$ for sets
+in general position \cite[Problem~2]{EP90}; I am not aware of an answer to
+either question. The second question is tied to the number of pairs with two
+apexes. Let $N_k$ be the number of pairs $e$ with $\alpha(e)=k$, let
+$N=\binom n2$, and let $c_k$ be the number of shells with $k$ points. By
+\eqref{eq:count},
+\[
+  2N_0+N_1=\sum_e\bigl(2-\alpha(e)\bigr)
+  =\sum_{z,t}\Bigl(d_t(z)-\binom{d_t(z)}2\Bigr)=c_1+c_2,
+\]
+and $\sum_p\bigl(3t(p)-(n-1)\bigr)=2c_1+c_2$, because the shells with at
+least one point count for $t(p)$. So the numbers $N-N_2=N_0+N_1$ and
+$\sum_p(3t(p)-(n-1))$ are within a factor $4$ of each other, and a bound
+$N_2\le(1-c)N$ with a constant $c>0$ would give a positive answer to the second
+question for large~$n$. Erd\H{o}s and Purdy \cite[p.~313]{EPu76} remark that, for sets in
+general position, they cannot even show that the number of isosceles
+triangles is $o(n^2)$. The proof above uses the common set $R$ of distances
+through \eqref{eq:Q} and does not bound $N_2$.
 
 \appendix
 \section{Notation}\label{app:notation}
@@ -1127,70 +1092,63 @@ bound $x_2$.
 Symbol & Meaning\\
 \midrule
 $P$, $n$ & the point set and its number of points\\
-$R$, $D$ & the set of distances of $P$ and its size $D = |R|$\\
-$C(p,r)$ & the circle with centre $p$ and radius $r$\\
-$d_r(p)$ & the number of points of $P$ on $C(p,r)$; at most $3$\\
-$\operatorname{def}_r(p)$ & $3 - d_r(p)$, the empty slots on $C(p,r)$\\
-$Q$ & the deficit $3D - n + 1$, the number of empty slots around each point\\
-$\alpha(a,b)$ & the number of apexes $z \in P$ with $|za| = |zb|$; at most $2$\\
-$\bis(a,b)$ & the perpendicular bisector of $a$ and $b$\\
-$N$, $x_k$ & the number $\binom n2$ of unordered pairs, and the number with $\alpha = k$\\
-$\cD$, $\kappa$ & the pairs with two apexes, and the map to their pair of apexes\\
-$S$ & $\sum_p |p|^2$ after the centroid is moved to $0$\\
-$m_p$ & the missing moment $n^{-1}\sum_r \operatorname{def}_r(p)\,r^2$; $|p|^2 = 1 - m_p$\\
-$\sbar$, $\omega$ & the inner radius $41821/50000$ of the annulus and $\omega = 1 - \sbar^2$\\
-$y_p$, $\ybar$ & the height $|p|^2 - \sbar^2 \in [0,\omega]$ and its average over $P$\\
-$\dd$, $\eps$, $\qq$ & $D/n$, $1/n$ and $Q/n$\\
-$\cA(\rho)$ & the number of ordered pairs of distinct points at distance at most $\rho$, divided by $n^2$\\
-$\cR(\rho)$ & the number of distances at most $\rho$, divided by $n$\\
-$\cX(\rho)$ & $3\cR(\rho) - \cA(\rho)$: the empty slots on circles of radius at most $\rho$, summed over all points, divided by $n^2$\\
-$C(I,\tau)$ & for every $p \in P$ and $r \in R \cap I$ with $d_r(p) = 3$, two of the three points on $C(p,r)$ are within $\tau$\\
-$\sigma_0$, $\Lambda_0$ & the bounds for the distance between the two apexes in Lemma~\ref{lem:J}\\
-$G$ & the grid of $1283$ radii used by the certificate\\
+$R$, $D$ & the set of distances of $P$ and its size\\
+$P_t(z)$, $d_t(z)$ & the points of $P$ at distance $t$ from $z$, and their number; at most $3$\\
+$Q$ & $3D-n+1$, the number of empty slots around each point\\
+$\bis(e)$, $\alpha(e)$ & the perpendicular bisector of the pair $e$, and the number of points of $P$ on it; at most $2$\\
+$\cD$, $\kappa$ & the pairs with two apexes, and the map to the pair of apexes\\
+$o$, $S$ & the centroid (the origin), and $\sum_{p\in P}|p|^2$\\
+$\rho$ & the outer radius of the annulus, $n\rho^2=3\sum_{t\in R}t^2-S$; scaled to $90$ from Section~\ref{sec:annulus} on\\
+$\delta$ & the largest distance (Section~\ref{sec:centroid})\\
+$g_0,\dots,g_{11}$ & the ring edges $60,63,\dots,87,89,90$\\
+$j(z)$, $i(t)$ & the ring of a point and the length interval of a distance; length intervals have width $1$\\
+$\ell(e)$, $h(e)$ & the distances from $o$ to the line through $e$ and to $\bis(e)$\\
+$W_{jk}$, $A_{jk}$ & the pair weights and transfers of the price table\\
+$w(a,b)$, $f(a,b)$ & the weight and transfer of a pair of points\\
+$y_m$, $y(x)$ & the offset prices; a step function with steps of width $\frac9{10}$\\
+$\arm(z,a)$, $\ch(z,t)$ & the price of an arm and of a shell\\
+$T,\mu,q,\eta_j,\nu_j$ & the constants of $M_j$ in \eqref{eq:moment}\\
+$K_j$, $\lambda_j$, $b_j$ & the lower bound for the sum of a point in ring $j$, and the slope and loss that it gives\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\section{Status of the ingredients}
-
-\begin{center}
-\small
-\begin{tabular}{lp{5.2cm}p{3.6cm}l}
-\toprule
-Obligation & Statement & Label & Evidence\\
-\midrule
-O1 & Lemma~\ref{lem:apex} (apex identity) & PROVEN (paper, Lean) & \S\ref{sec:setup}\\
-O2 & Lemma~\ref{lem:kappa} ($\kappa$ injective) & PROVEN (paper, Lean) & \S\ref{sec:setup}\\
-O3 & Lemmas~\ref{lem:rho}, \ref{lem:annulus} (annulus) & PROVEN (paper, Lean) & \S\ref{sec:annulus}\\
-O4 & Lemmas~\ref{lem:C}, \ref{lem:Cbox} (chords) & PROVEN (paper, Lean) & \S\ref{sec:profile}\\
-O5 & Lemmas~\ref{lem:P}--\ref{lem:M} & PROVEN (paper, Lean) & \S\ref{sec:rows}\\
-O6 & Lemma~\ref{lem:AB} (apex bands) & PROVEN (paper, Lean) & \S\ref{sec:AB}\\
-O7 & Lemma~\ref{lem:J}, Corollary~\ref{cor:J} & PROVEN (paper, Lean) & \S\ref{sec:J}\\
-O8 & the 60 case certificates & PROVEN (exact check, Lean kernel) & \S\ref{sec:cert}, \S\ref{sec:verify}\\
-O9 & Theorem~\ref{thm:main} & PROVEN (paper, Lean) & \S\ref{sec:verify}\\
-O10 & no certificate at $\delta = 1/39$ from these rows & EMPIRICALLY VERIFIED & floating-point LP only\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\bibitem{AB} P.~\'Agoston, K.~Bhowmick, A refinement of Szemer\'edi's
+  distinct-distance bound for points in general position, preprint, 2026;
+  arXiv:2611.25148.
+\bibitem{Av} D.~Avezzano, Distinct distances determined by planar sets in
+  general position, preprint, 2026; Hexagon 2612.05244v1,
+  \url{https://hexagonmath.org/2612.05244v1}.
+\bibitem{AvLean} D.~Avezzano, Superlinear distinct distances and finite
+  crescent sizes, Lean development, 2026,
+  \url{https://github.com/DavidAvezzano/erdos-98-lean}.
+\bibitem{Bh} K.~Bhowmick, A linear improvement of Szemer\'edi's $n/3$ bound
+  for distinct distances, preprint, 2026; HAL hal-05864246.
+\bibitem{EPweb} T.~F.~Bloom, Erd\H{o}s Problem \#98,
+  \url{https://www.erdosproblems.com/98}, accessed 27 October 2026.
 \bibitem{BMP05} P.~Brass, W.~Moser, J.~Pach, \emph{Research Problems in
   Discrete Geometry}, Springer, New York, 2005.
 \bibitem{E75} P.~Erd\H{o}s, On some problems of elementary and combinatorial
   geometry, \emph{Ann.\ Mat.\ Pura Appl.} (4) \textbf{103} (1975), 99--108.
-\bibitem{EPu76} P.~Erd\H{o}s, G.~Purdy, Some extremal problems in geometry
-  IV, \emph{Congr.\ Numer.} \textbf{17} (1976), 307--322 (Proc.\ 7th
-  Southeastern Conf.\ Combinatorics, Graph Theory and Computing).
 \bibitem{EFPR93} P.~Erd\H{o}s, Z.~F\"uredi, J.~Pach, I.~Z.~Ruzsa, The grid
   revisited, \emph{Discrete Math.} \textbf{111} (1993), 189--196;
   doi:10.1016/0012-365X(93)90155-M.
 \bibitem{EP90} P.~Erd\H{o}s, J.~Pach, Variations on the theme of repeated
   distances, \emph{Combinatorica} \textbf{10} (1990), 261--269.
-\bibitem{EPweb} T.~F.~Bloom, Erd\H{o}s Problem \#98,
-  \url{https://www.erdosproblems.com/98}, accessed 27 October 2026.
+\bibitem{EPu76} P.~Erd\H{o}s, G.~Purdy, Some extremal problems in geometry
+  IV, \emph{Congr.\ Numer.} \textbf{17} (1976), 307--322 (Proc.\ 7th
+  Southeastern Conf.\ Combinatorics, Graph Theory and Computing).
 \bibitem{GK} L.~Guth, N.~H.~Katz, On the Erd\H{o}s distinct distances
   problem in the plane, \emph{Ann.\ of Math.} (2) \textbf{181} (2015),
   155--190; arXiv:1011.4105.
+\bibitem{v1} A.~McKenna, Distinct distances in general position: an explicit
+  improvement of the bound $n/3$, version~1.0.2, 2026;
+  doi:10.5281/zenodo.23706854.
+\bibitem{ThVerg} ThVerg, Lean~4 proofs of Erd\H{o}s Problems \#98, \#101,
+  \#102, \#104 and \#588, and of a variant of \#655, 2026,
+  \url{https://github.com/ThVerg/erdos-98-101-102-104-588-655-lean}, commit
+  \texttt{00f1879}.
 \end{thebibliography}
 
 \end{document}
