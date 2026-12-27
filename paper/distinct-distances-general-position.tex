@@ -26,7 +26,7 @@
 \title{Distinct distances in general position:\\
        an explicit improvement of the bound $n/3$}
 \author{Adam McKenna\thanks{\href{mailto:adam@flounder.net}{adam@flounder.net}}}
-\date{Version 2.0.0, December 2026\\[4pt]
+\date{Version 2.0.1, December 2026\\[4pt]
       \small DOI: \href{https://doi.org/10.5281/zenodo.23680960}{10.5281/zenodo.23680960}}
 
 \begin{document}
@@ -159,25 +159,57 @@ second one. As far as I know, neither has been refereed. Such a theorem is stron
 Theorem~\ref{thm:main} for all sufficiently large~$n$. The statements in
 \cite{ThVerg,AvLean} do not say how large $n$ must be, and I am not aware
 of an explicit threshold or growth rate. The contribution of the present
-paper is a bound with explicit constants that holds for every $n\ge2$.
+paper is an explicit bound for every $n\ge2$, with a larger coefficient
+than the explicit linear bounds listed next.
 
 \paragraph{Linear bounds.} Brass, Moser and Pach \cite[\S5.5]{BMP05} record
 the bound $(n-1)/3$ and state that no improvement of the form
 $(\frac13+\eps)n$ was known, both for sets with no four points on a circle
 and for sets in general position. For sets with no three points collinear,
 Erd\H{o}s reports an argument of Szemer\'edi that gives a point with at
-least $\lfloor n/3\rfloor$ distances from it \cite[p.~101]{E75}. Two recent
-papers improve the total count for such sets, and they allow any number of
-points on a circle: \'Agoston and Bhowmick \cite{AB} prove
-$D(P)\ge\lfloor n/3\rfloor+1$ for $n\ge4$, and Bhowmick \cite{Bh} announces
-$D(P)>(\frac13+\frac1{4400})n$ for $n\ge4$ (I have read only the abstract of
-\cite{Bh}). Their hypothesis is weaker than general position, so
-Theorem~\ref{thm:main} does not contain these results. For sets in general
-position the bound of Theorem~\ref{thm:main} is the larger one for
-$n\ge28$. Indeed, $\frac{41n-32}{108}\ge\frac n3+1$ holds for $5n\ge140$,
-with equality only for $n=28$, which is not a multiple of~$3$. So
-$D(P)>\lfloor n/3\rfloor+1$ for all $n\ge28$ (Figure~\ref{fig:bounds}). Also $\frac{41n-32}{108}>(\frac13+\frac1{4400})n$
-for $n\ge7$.
+least $\lfloor n/3\rfloor$ distances from it \cite[p.~101]{E75}. Since
+November 2026 several authors have announced explicit improvements. I have
+not checked their proofs, and as far as I know none of them has been
+refereed.
+
+Five of them assume only that no three points are collinear, so they allow
+any number of points on a circle.
+\begin{itemize}
+\item \'Agoston and Bhowmick \cite{AB}: $D(P)\ge\lfloor n/3\rfloor+1$ for
+$n\ge4$.
+\item Bhowmick \cite{Bh}: $D(P)>(\frac13+\frac1{200})n$ for $n\ge4$. The
+proof uses the comparison of sums of squared distances from version~1 of
+this paper, and adds new arguments for circles with many points.
+\item Puniru \cite{Pu}: $D(P)>0.345\,n$ for $n\ge4$ and $D(P)>0.35\,n$ for
+$n\ge510\,000$, with computer-checked certificates.
+\item The user mihai14feb \cite{Mi}: $D(P)\ge\frac{31}{90}(n-1)$, with a Lean
+proof.
+\item Leyva \cite{ML}: $D(P)>\frac4{11}(n-1)$ for $n\ge2$, with
+computer-checked certificates.
+\end{itemize}
+The sixth one is stated for sets in general position:
+$D(P)>\frac{13n-12}{36}$ for $n\ge2$ \cite{Iv}, with a proof of one page and
+a Lean proof. It also starts from the fact that the points lie in an annulus
+around their centroid. The proof needs only that no circle centred at a
+point of $P$ contains four points of $P$, and that no perpendicular bisector
+of two points of $P$ contains three.
+
+Theorem~\ref{thm:main} does not contain these results, because their
+hypotheses are weaker. For sets in general position its bound is larger
+than those of \cite{ML}, \cite{Iv} and \cite{Mi} for every $n\ge2$, than that of
+\cite{Bh} for $n\ge8$, and than $0.345\,n$ for $n\ge9$ and $0.35\,n$ for
+$n\ge11$. It gives $D(P)>\lfloor n/3\rfloor+1$ for all $n\ge28$: indeed
+$\frac{41n-32}{108}\ge\frac n3+1$ holds for $5n\ge140$, with equality only
+for $n=28$, which is not a multiple of~$3$ (Figure~\ref{fig:bounds}).
+
+\paragraph{The bound $\lfloor n/2\rfloor$.} Szemer\'edi conjectured that
+$D(P)\ge\lfloor n/2\rfloor$ if no three points are collinear; see
+\cite{Bh}. This would be at least as strong as Theorem~\ref{thm:main} for
+every $n\ge2$. Computer-assisted proofs have been announced for $n\le23$
+\cite{Pu} and $n\le25$ \cite{ML}. A working paper in \cite{Pu} proposes a
+proof for all sufficiently large $n$, without a value for how large. For
+sets in general position, a computer-assisted proof of $h(9)=7$ has also
+been announced \cite{Nine}.
 
 \paragraph{Upper bounds.} In the other direction, $h(n)\le
 n e^{O(\sqrt{\log n})}$ by a construction of Erd\H{o}s, F\"uredi, Pach and
@@ -188,9 +220,12 @@ and $Cn/\sqrt{\log n}$, attained by the square lattice.
 \begin{figure}[t]
 \centering
 \includegraphics{figures/fig_bounds.pdf}
-\caption{Three lower bounds for the number of distinct distances of $n$
-points in general position, drawn as the excess over $n/3$. The line is
-$\frac{41n-32}{108}-\frac n3$.}
+\caption{Explicit lower bounds for the number of distinct distances of $n$
+points in general position, drawn as the excess over $n/3$. The lines show
+the bounds as real numbers, and the dots show the bound
+$\lfloor n/3\rfloor+1$ of \cite{AB}. The bounds of \cite{Pu} and \cite{Mi} are
+not drawn. All bounds shown except those of Theorem~\ref{thm:main} and \cite{Iv} hold without
+the condition on circles.}
 \label{fig:bounds}
 \end{figure}
 
@@ -247,7 +282,7 @@ checked. Appendix~\ref{app:notation} lists the notation.
 \section{Empty slots and isosceles triangles}\label{sec:setup}
 
 Throughout, $P\subset\R^2$ is a set of $n\ge2$ points in general position,
-$R$ is the set of distances determined by $P$, and $D=|R|$. For $z\in P$
+$R$ is the set of distances determined by $P$ (all positive), and $D=|R|$. For $z\in P$
 and $t\in R$ let $P_t(z)$ be the set of points of $P$ at distance $t$ from
 $z$, and $d_t(z)=|P_t(z)|$. We call the pair $(z,t)$, together with the set
 $P_t(z)$, a \emph{shell} with centre $z$. A shell can be empty. Four points
@@ -556,6 +591,8 @@ and the \emph{price of the shell} $(z,t)$ with $d=d_t(z)$ is
   \ch(z,t)=\sum_{a\in P_t(z)}\arm(z,a)
   -\sum_{\{a,b\}\subset P_t(z)}w(a,b)+y_{100}\,d(3-d).
 \end{equation}
+The second sum has one term for each unordered pair of distinct points
+$a,b\in P_t(z)$.
 
 \paragraph{What the next proposition says.} Each pair of points is an arm
 twice, once from each end, and a base at most twice. So the weights $w$
@@ -971,14 +1008,17 @@ library only and using only integer and rational arithmetic, check the local
 bound for all $1980$ pairs $(j,i)$. The first one,
 \texttt{check\_paper\_conditions.py}, checks Proposition~\ref{prop:finite}
 as it is printed here. It takes the numbers $x_k^\pm$, $m_k^\pm$ and
-$s_{kl}^\sigma$ from a helper program, \texttt{shell\_witness.py}, uses the
+$s_{kl}^\sigma$ from a helper program, \texttt{shell\_witness.py}, in
+which $x_k^\pm$ are rational numbers with denominator $10^{15}$, uses the
 largest budgets that (C4) allows, rounded down to multiples of $10^{-8}$,
-and evaluates every condition (C1)--(C5). It also checks the conditions on
+and evaluates every condition (C1)--(C5). In (C5) it goes through the rings
+of the points in every order, which gives $7\,932\,968$ inequalities for
+three points. It also checks the conditions on
 the price table, and that $1+3\nu_j>0$, $\lambda_j>\frac{41}{108}$ and
 $b_j<\frac{61}{200}$ for all $j$. The second one,
 \texttt{audit\_shell\_bound.py}, takes only the file \texttt{shell-bound-refined.json} as input, does not
 use the numbers of the first program, and computes its own bounds for the angles, offsets and base lengths. It treats
-the points of a shell as an unordered set. A choice consists of a pair
+the points of a shell as an unordered set, so its counts are smaller. A choice consists of a pair
 $(j,i)$ and an unordered selection, with repetition, of a ring and a side of
 $zo$ for each point. The program evaluates $3\,458\,886$ choices: $1980$ empty shells, and $36\,052$, $391\,270$ and
 $3\,029\,584$ choices with one, two and three points. With the bounds that it computes, the smallest
@@ -1061,11 +1101,15 @@ A smaller $s$ allows a larger $c$, but then the local bound must hold in a
 wider annulus. I do not know the best constant that this method can give.
 
 \paragraph{Pinned distances.} Theorem~\ref{thm:main} bounds the total
-number of distances. It gives no bound for the number $t(p)$ of distances
-from a single point. Erd\H{o}s and Pach asked whether
+number of distances. It does not improve the easy bound
+$t(p)\ge(n-1)/3$ for the number $t(p)$ of distances from a single point~$p$. Erd\H{o}s and Pach asked whether
 $\max_pt(p)\ge(\frac13+\eps)n$ or $\sum_pt(p)\ge(\frac13+\eps)n^2$ for sets
-in general position \cite[Problem~2]{EP90}; I am not aware of an answer to
-either question. The second question is tied to the number of pairs with two
+in general position \cite[Problem~2]{EP90}. In December 2026 Lean proofs of positive answers for
+all sufficiently large~$n$, with a constant $\eps>0$ that is not computed,
+were announced. The proof in \cite{SC} is for the sum, and so also for the
+maximum, and it assumes only that no three points are collinear. A separate
+proof by Wijaya \cite{Wi} is for the maximum in general position. I have not
+checked these proofs. The second question is tied to the number of pairs with two
 apexes. Let $N_k$ be the number of pairs $e$ with $\alpha(e)=k$, let
 $N=\binom n2$, and let $c_k$ be the number of shells with $k$ points. By
 \eqref{eq:count},
@@ -1076,8 +1120,10 @@ $N=\binom n2$, and let $c_k$ be the number of shells with $k$ points. By
 and $\sum_p\bigl(3t(p)-(n-1)\bigr)=2c_1+c_2$, because the shells with at
 least one point count for $t(p)$. So the numbers $N-N_2=N_0+N_1$ and
 $\sum_p(3t(p)-(n-1))$ are within a factor $4$ of each other, and a bound
-$N_2\le(1-c)N$ with a constant $c>0$ would give a positive answer to the second
-question for large~$n$. Erd\H{o}s and Purdy \cite[p.~313]{EPu76} remark that, for sets in
+$N_2\le(1-c)N$ with a constant $c>0$ gives a positive answer to the second
+question for large~$n$. Such a bound for large~$n$ is a main step of the proof
+announced in \cite{Wi}, and it would also follow from the result announced in
+\cite{SC}. Erd\H{o}s and Purdy \cite[p.~313]{EPu76} remark that, for sets in
 general position, they cannot even show that the number of isosceles
 triangles is $o(n^2)$. The proof above uses the common set $R$ of distances
 through \eqref{eq:Q} and does not bound $N_2$.
@@ -1124,7 +1170,9 @@ $K_j$, $\lambda_j$, $b_j$ & the lower bound for the sum of a point in ring $j$, 
   crescent sizes, Lean development, 2026,
   \url{https://github.com/DavidAvezzano/erdos-98-lean}.
 \bibitem{Bh} K.~Bhowmick, A linear improvement of Szemer\'edi's $n/3$ bound
-  for distinct distances, preprint, 2026; HAL hal-05864246.
+  for distinct distances, preprint, 22 December 2026; arXiv:2612.37958v1. An
+  earlier version, HAL hal-05864246, had $\frac1{4400}$ in place of
+  $\frac1{200}$.
 \bibitem{EPweb} T.~F.~Bloom, Erd\H{o}s Problem \#98,
   \url{https://www.erdosproblems.com/98}, accessed 27 October 2026.
 \bibitem{BMP05} P.~Brass, W.~Moser, J.~Pach, \emph{Research Problems in
@@ -1142,13 +1190,38 @@ $K_j$, $\lambda_j$, $b_j$ & the lower bound for the sum of a point in ring $j$, 
 \bibitem{GK} L.~Guth, N.~H.~Katz, On the Erd\H{o}s distinct distances
   problem in the plane, \emph{Ann.\ of Math.} (2) \textbf{181} (2015),
   155--190; arXiv:1011.4105.
+\bibitem{Iv} Ivaj1, Erd\H{o}s Problem 98: more than $(13n-12)/36$ distinct
+  distances in general position, note and Lean~4 proof, 2026,
+  \url{https://github.com/Ivaj1/erdos-98-distinct-distances}, commit
+  \texttt{90eb01f}.
+\bibitem{ML} M.~Leyva, Distinct distances with no three collinear, notes and
+  programs, 2026,
+  \url{https://github.com/Mauricio-Leyva/erdos-1082-distinct-distances},
+  commit \texttt{c421094}.
 \bibitem{v1} A.~McKenna, Distinct distances in general position: an explicit
   improvement of the bound $n/3$, version~1.0.2, 2026;
   doi:10.5281/zenodo.23706854.
+\bibitem{Mi} mihai14feb, Erdos1082, Lean~4 development, 2026,
+  \url{https://github.com/mihai14feb/Erdos1082}, commit \texttt{54fca0c}.
+\bibitem{Nine} backlands420, Nine points in general position determine at
+  least 7 distances, note and programs, 2026,
+  \url{https://github.com/backlands420/erdos-98-nine-points}, commit
+  \texttt{03f83d1}.
+\bibitem{Pu} Puniru, Distinct distances without collinear triples, notes,
+  programs and a working paper, 2026,
+  \url{https://github.com/Puniru01/erdos-1082-note}, commit
+  \texttt{1e075b0}.
+\bibitem{SC} OpenAI Codex and C.~Davis, Solved conjectures: the
+  general-position pinned-distance conjecture, Lean~4 proof, 2026,
+  \url{https://github.com/1337isnot1337/solved-conjectures}, commit
+  \texttt{7ab4f7d}.
 \bibitem{ThVerg} ThVerg, Lean~4 proofs of Erd\H{o}s Problems \#98, \#101,
   \#102, \#104 and \#588, and of a variant of \#655, 2026,
   \url{https://github.com/ThVerg/erdos-98-101-102-104-588-655-lean}, commit
   \texttt{00f1879}.
+\bibitem{Wi} R.~M.~Wijaya, Distinct distances in general position without
+  four concyclic points (Erd\H{o}s Problem \#654): a formally verified proof in
+  Lean~4, 2026; doi:10.5281/zenodo.25177758.
 \end{thebibliography}
 
 \end{document}
