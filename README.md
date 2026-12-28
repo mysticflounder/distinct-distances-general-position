@@ -19,12 +19,12 @@ bound. The local bound is a finite check of integer inequalities in 1980
 cases. Everything else is proved on paper. The Lean 4 kernel checks the
 complete proof, with the finite check.
 
-**Status:** version 2.0.1 (December 2026), not peer reviewed. Archived at
+**Status:** version 2.0.2 (December 2026), not peer reviewed. Archived at
 Zenodo: [doi:10.5281/zenodo.23680960](https://doi.org/10.5281/zenodo.23680960)
 (all versions). The paper is written for readers with an undergraduate
 background.
 
-**Earlier versions.** Version 2.0.1 corrects the related work, Figure 3 and
+**Earlier versions.** Versions 2.0.1 and 2.0.2 correct the related work, Figure 3 and
 the remarks of version 2.0.0; the theorem and its proof are unchanged. Versions 1.0.0 to 1.0.2 proved D > (1/3 + 1/40)n for
 n ≥ 10⁴ by a different method. Their paper, certificate, verifier and Lean
 proof are at the tag `v1.0.2` and at

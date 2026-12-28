@@ -4,7 +4,7 @@ title: "Distinct distances in general position: an explicit improvement of the b
 authors:
   - family-names: McKenna
     given-names: Adam
-version: 2.0.1
+version: 2.0.2
 doi: 10.5281/zenodo.23680960
 identifiers:
   - type: doi
@@ -19,6 +19,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25678497
     description: "Version 2.0.0"
+  - type: doi
+    value: 10.5281/zenodo.25699009
+    description: "Version 2.0.1"
 repository-code: "https://github.com/mysticflounder/distinct-distances-general-position"
 license: CC-BY-4.0
 keywords:

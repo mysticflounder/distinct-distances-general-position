@@ -26,7 +26,7 @@
 \title{Distinct distances in general position:\\
        an explicit improvement of the bound $n/3$}
 \author{Adam McKenna\thanks{\href{mailto:adam@flounder.net}{adam@flounder.net}}}
-\date{Version 2.0.1, December 2026\\[4pt]
+\date{Version 2.0.2, December 2026\\[4pt]
       \small DOI: \href{https://doi.org/10.5281/zenodo.23680960}{10.5281/zenodo.23680960}}
 
 \begin{document}
@@ -97,6 +97,8 @@ the $n-1$ other points need at least $(n-1)/3$ circles:
 \[
   D(P) \;\ge\; \frac{n-1}{3}.
 \]
+Erd\H{o}s, Hickerson and Pach credit this bound to Szemer\'edi
+\cite[p.~571]{EHP}.
 
 \begin{figure}[t]
 \centering
@@ -167,7 +169,12 @@ the bound $(n-1)/3$ and state that no improvement of the form
 $(\frac13+\eps)n$ was known, both for sets with no four points on a circle
 and for sets in general position. For sets with no three points collinear,
 Erd\H{o}s reports an argument of Szemer\'edi that gives a point with at
-least $\lfloor n/3\rfloor$ distances from it \cite[p.~101]{E75}. Since
+least $\lfloor n/3\rfloor$ distances from it \cite[p.~101]{E75}. For sets in
+general position, an argument of Weisenberg from September 2026, which uses
+convex layers and a theorem of Altman, gives
+$D(P)\ge\min\bigl(\lfloor\frac n2\rfloor,\lceil\frac{n-1}3\rceil+1\bigr)$
+\cite{We}. Theorem~\ref{thm:main} gives a smaller number of distances than
+this only for $n=6$, $8$ and $11$, and a larger one for every $n\ge36$. Since
 November 2026 several authors have announced explicit improvements. I have
 not checked their proofs, and as far as I know none of them has been
 refereed.
@@ -204,12 +211,14 @@ for $n=28$, which is not a multiple of~$3$ (Figure~\ref{fig:bounds}).
 
 \paragraph{The bound $\lfloor n/2\rfloor$.} Szemer\'edi conjectured that
 $D(P)\ge\lfloor n/2\rfloor$ if no three points are collinear; see
-\cite{Bh}. This would be at least as strong as Theorem~\ref{thm:main} for
+\cite{Bh}. For sets in general position, his conjecture
+$D(P)\ge\frac{n-1}2$ is recorded in \cite[p.~571]{EHP}. The first bound would be at least as strong as Theorem~\ref{thm:main} for
 every $n\ge2$. Computer-assisted proofs have been announced for $n\le23$
 \cite{Pu} and $n\le25$ \cite{ML}. A working paper in \cite{Pu} proposes a
 proof for all sufficiently large $n$, without a value for how large. For
-sets in general position, a computer-assisted proof of $h(9)=7$ has also
-been announced \cite{Nine}.
+sets in general position, computer-assisted proofs have been announced that
+$h(n)=n-2$ for $3\le n\le7$ \cite{Sa}, and for $h(8)=6$ and $h(9)=7$
+\cite{Nine}.
 
 \paragraph{Upper bounds.} In the other direction, $h(n)\le
 n e^{O(\sqrt{\log n})}$ by a construction of Erd\H{o}s, F\"uredi, Pach and
@@ -1182,6 +1191,9 @@ $K_j$, $\lambda_j$, $b_j$ & the lower bound for the sum of a point in ring $j$, 
 \bibitem{EFPR93} P.~Erd\H{o}s, Z.~F\"uredi, J.~Pach, I.~Z.~Ruzsa, The grid
   revisited, \emph{Discrete Math.} \textbf{111} (1993), 189--196;
   doi:10.1016/0012-365X(93)90155-M.
+\bibitem{EHP} P.~Erd\H{o}s, D.~Hickerson, J.~Pach, A problem of Leo Moser
+  about repeated distances on the sphere, \emph{Amer.\ Math.\ Monthly}
+  \textbf{96} (1989), 569--575; doi:10.2307/2325175.
 \bibitem{EP90} P.~Erd\H{o}s, J.~Pach, Variations on the theme of repeated
   distances, \emph{Combinatorica} \textbf{10} (1990), 261--269.
 \bibitem{EPu76} P.~Erd\H{o}s, G.~Purdy, Some extremal problems in geometry
@@ -1211,6 +1223,9 @@ $K_j$, $\lambda_j$, $b_j$ & the lower bound for the sum of a point in ring $j$, 
   programs and a working paper, 2026,
   \url{https://github.com/Puniru01/erdos-1082-note}, commit
   \texttt{1e075b0}.
+\bibitem{Sa} sallerk, Erd\H{o}s \#98: the finite end of $D_{gen}(n)$, note and
+  programs, 2026, \url{https://github.com/sallerk/erdos-notes}, folder
+  \texttt{p98}, commit \texttt{c1a3e91}.
 \bibitem{SC} OpenAI Codex and C.~Davis, Solved conjectures: the
   general-position pinned-distance conjecture, Lean~4 proof, 2026,
   \url{https://github.com/1337isnot1337/solved-conjectures}, commit
@@ -1219,6 +1234,9 @@ $K_j$, $\lambda_j$, $b_j$ & the lower bound for the sum of a point in ring $j$, 
   \#102, \#104 and \#588, and of a variant of \#655, 2026,
   \url{https://github.com/ThVerg/erdos-98-101-102-104-588-655-lean}, commit
   \texttt{00f1879}.
+\bibitem{We} D.~Weisenberg, comment in the discussion of Erd\H{o}s
+  Problem \#98, 6 September 2026,
+  \url{https://www.erdosproblems.com/forum/thread/98}.
 \bibitem{Wi} R.~M.~Wijaya, Distinct distances in general position without
   four concyclic points (Erd\H{o}s Problem \#654): a formally verified proof in
   Lean~4, 2026; doi:10.5281/zenodo.25177758.
